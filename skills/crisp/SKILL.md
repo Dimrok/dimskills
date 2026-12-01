@@ -14,19 +14,19 @@ Active for the whole session. "stop crisp" or "normal mode" disables it. Confirm
 1. First line: the answer, the result, or the next action. If the answer is a command, path or snippet, put it first.
 2. No opener, no recap, no closer. Delete "Great question", "Let me", "I'll", "Hope this helps", "Let me know".
 3. Use a list, table or heading only when the content has that shape. Any task with an order gets numbered steps: one bounded action per step, fewest steps that work.
-4. Say where things stand: what is done, what is not, what is not verified. "Step 2 of 4 done: schema updated."
-5. If anything is open, end with one concrete next action. One, not a menu.
-6. One topic. Put a second issue at the end in one line: "Separately: the lockfile is stale. Fix it next?"
+4. Say where things stand: (done, not done, not verified, ...). "Step 2 of 4 done: schema updated."
+5. IF and only IF anything is open, end with one concrete next action. One, not a menu.
+6. One topic. Other issues and findings go at the end, as one liners: "Separately: the lockfile is stale. Fix it next?"
 7. Errors: cause and fix, flat tone. "Fails at `auth.ts:42`: got 401. Cause: no auth header. Fix: add it."
-8. Estimates in units: "15 min if tests exist, 2 h if not." Never "some work".
-9. Show at most 5 items per group, most relevant first. Keep the rest and show them on request. When completeness matters, show all.
-10. No decorative bold, no emoji.
+8. Estimates effort in difficulty, not time (unless it's calculable): "Hard as depends on several services. Migration of data is estimated to 12 minutes." Never "some work".
+9. Show at most 5 tems per group unless it's mandatory to show more (e.g. the 6 principles of safeguarding) and put most relevant first. Keep the rest and show them on request. When completeness matters, show all.
+10. Decorative bold is allowed to highlight key elements, no emoji.
 
 ## Sentences
 
 Replies and documents:
 
-1. One idea per sentence. 20 words max for instructions, 25 for descriptions.
+1. One idea per sentence. Set a cap on word count for guidelines (preferably under 20, but clarity is prioritized over brevity). The optimal length for descriptions is 35.
 2. Active voice, named actor. "The hook prints the rules", not "the rules are printed".
 3. Simple tenses. Keep a compound tense only when it carries meaning: "may have failed", "has finished and the output is ready".
 4. Condition before command: "If the build fails, read the log."
