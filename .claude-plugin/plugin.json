@@ -1,0 +1,5 @@
+{
+  "name": "dimskills",
+  "version": "0.1.0",
+  "description": "crisp writing rules for Claude: short, unambiguous, action-first replies, with an optional always-on SessionStart hook."
+}
