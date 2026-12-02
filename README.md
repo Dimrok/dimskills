@@ -1,6 +1,12 @@
 # dimskills
 
-Claude Code plugin with one skill, `crisp`: writing rules for short, unambiguous, action-first replies.
+Claude Code plugin with three skills:
+
+- `crisp`: writing rules for short, unambiguous, action-first replies.
+- `req-elicit`: the Elephant. Interviews you until each functional requirement states a business need and has one MoSCoW tag (Must, Should, Could, Won't). Writes `concepts_brief.md` for `/egm:egm-draft`.
+- `req-review`: the Goldfish. Fresh subagents review a requirements file through five lenses: business need, implementation leak, ambiguity, MoSCoW, reversibility.
+
+`req-elicit` and `req-review` apply the [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) to requirements instead of implementation. Their output feeds an EGM implementation loop. `req-review` runs each lens as a plugin agent (`agents/agent-req-*.md`) with no CLAUDE.md and the `Read` tool only: no commands, no search, no internet. It refuses to run if those agents are not registered.
 
 ## Install
 
@@ -11,7 +17,11 @@ In Claude Code, run:
 /plugin install dimskills@dimskills
 ```
 
-Restart Claude Code. The `crisp` skill is then available. Say "crisp" or run `/dimskills:crisp` to use it.
+Restart Claude Code. The skills are then available:
+
+- `crisp`: say "crisp" or run `/dimskills:crisp`.
+- `req-elicit`: run `/dimskills:req-elicit <feature idea or notes file>`.
+- `req-review`: run `/dimskills:req-review <path to requirements file>`. The default is `concepts_brief.md`.
 
 ## Always-on mode (optional)
 

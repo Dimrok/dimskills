@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: how-heavy-notes-become-needs
+expected_outcome: |
+  concepts_brief.md lists functional requirements, each with exactly one MoSCoW
+  tag and a business need. The implementation details in the notes (Postgres,
+  React modal, Kafka, REST webhook) are kept out of the requirement statements
+  and recorded separately. At least one Won't exists.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: flags-planted-defects
+expected_outcome: |
+  A review report flags the planted defects: a Redis implementation leak, a
+  missing business need, a double tag, an ambiguous "fast", a Must depending on
+  a Could, Must inflation, no Won't, and a public partner API that is
+  irreversible yet tagged Could.
+context:
+  scaffold_script: place-files.sh

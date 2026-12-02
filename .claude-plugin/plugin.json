@@ -1,5 +1,5 @@
 {
   "name": "dimskills",
-  "version": "0.1.0",
-  "description": "crisp writing rules for Claude: short, unambiguous, action-first replies, with an optional always-on SessionStart hook."
+  "version": "0.2.0",
+  "description": "crisp writing rules, plus req-elicit and req-review: Elephant-Goldfish requirements elicitation with MoSCoW tags."
 }
