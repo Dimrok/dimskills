@@ -10,7 +10,7 @@ A Goldfish has no memory. It reads the requirements document as a new team membe
 ## Input
 
 - The path to a requirements document. If none is given, use `concepts_brief.md` in the working directory. If that file does not exist, ask the user for the path and stop.
-- The expected format is the one `req-elicit` writes: one `### FR-<n> [<tag>] <title>` heading per requirement, each with a **Requirement** line and a **Business need** line. A Won't requirement has a **Reason excluded** line instead of a business need. Other formats are allowed. Review them as they are, and report a format finding if requirements cannot be told apart.
+- The expected format is the one `req-elicit` writes: one `### FR-<n> [<tag>] <title>` heading per requirement, each with a **Requirement** line and a **Business need** line. A Won't requirement has a **Reason excluded** line instead of a business need. Non-functional requirements use `### NFR-<n> [<tag>] <title>` headings with the same lines. Other formats are allowed. Review them as they are, and report a format finding if requirements cannot be told apart.
 
 ## Lenses
 
@@ -25,6 +25,8 @@ Each lens has a persona file in `agents/`, next to this file:
 | Reversibility | `agents/reversibility.md` | If this requirement ships and later proves wrong, how hard is it to undo? |
 
 ## Workflow
+
+Before Step 1, load the `crisp` skill (`/dimskills:crisp`). If it is not registered, read `../crisp/SKILL.md` relative to this file. Apply its rules to the report and to every chat reply. Never pass the crisp rules to the lens agents: they get only the prompt in Step 2.
 
 ### Step 1: Check that Goldfish isolation is possible
 

@@ -30,9 +30,10 @@ You are the Elephant. You hold the whole context: the conversation, the user's g
 
 ### Step 1: Intake
 
-1. Read the user's request and every file they point to.
-2. Resolve the author: `git config user.name`, then `GIT_AUTHOR_NAME`. If neither is set, use "Unknown" and say so.
-3. Extract candidate requirements. For each one, note what is missing: actor, need, priority, or a hidden "how".
+1. Load the `crisp` skill (`/dimskills:crisp`). If it is not registered, read `../crisp/SKILL.md` relative to this file. Apply its rules to every chat reply and to the brief.
+2. Read the user's request and every file they point to.
+3. Resolve the author: `git config user.name`, then `GIT_AUTHOR_NAME`. If neither is set, use "Unknown" and say so.
+4. Extract candidate requirements. For each one, note what is missing: actor, need, priority, or a hidden "how".
 
 ### Step 2: Interview
 
@@ -42,7 +43,7 @@ Use these probes:
 
 - **No need stated**: "Who gets what outcome from this? What goes wrong for the business if we drop it?"
 - **How instead of what**: the user says "add a Postgres table for refunds" or "a React modal". Ask what the business needs that this solves. Rewrite it as a requirement. Keep the user's preference in "Implementation preferences raised" (see the template). Never drop it silently, and never put it in the requirement.
-- **Vague words**: "fast", "easy", "secure", "real-time", "user-friendly". Ask what observable outcome the user means: who notices, and when.
+- **Vague words**: "fast", "easy", "secure", "real-time", "user-friendly". Ask what observable outcome the user means: who notices, and when. A quality of the whole system with a measurable threshold ("an agent sees the refund form within 2 seconds") is a non-functional requirement (NFR). Put it in "Non-Functional Requirements". If the user gives no threshold, put the item in "Open questions" with the user's words quoted. Never write an NFR without a threshold.
 - **All Must**: if more than about half of the list is Must, challenge each Must: "If we ship without this, does the release fail?" Move the answers that say no.
 - **No Won't**: ask what the user wants to exclude this time. A list with no Won't usually hides scope creep.
 - **Dependency**: if a Must needs a Could to work, raise it. Either the Could becomes a Must or the Must changes.
@@ -59,12 +60,19 @@ Show the user the requirement list in chat, one line per requirement: ID, tag, s
 
 Write `concepts_brief.md` in the working directory, unless the user named another path. Use the template below exactly. `/egm:egm-draft` reads `concepts_brief.md` as its first input, so the headings must match.
 
+If the file already exists, never overwrite it blindly:
+
+1. Read it first.
+2. Update it in place. Keep every existing FR and NFR ID. Give a new requirement the next unused number. Never reuse the ID of a removed requirement.
+3. If the new content does not fit the existing brief (another feature, or a full rewrite), ask the user before you replace the file. If the user said not to ask questions, do not replace it: write the new brief next to it as `concepts_brief.new.md` and say so in chat.
+
 Before you write, check every requirement:
 
 - It has exactly one tag from: Must, Should, Could, Won't.
 - A Must, Should or Could has a business need with a named beneficiary. A Won't has a reason excluded.
 - Its statement names no technology, data store, UI widget, protocol or API shape. If it does, rewrite it, and move the "how" to "Implementation preferences raised".
 - Two readers would build the same observable behavior from it.
+- An NFR states a measurable threshold.
 
 ### Step 5: Goldfish review
 
@@ -110,6 +118,15 @@ Tell the user the brief is ready and give its path. The next step is `/egm:egm-d
 
 - **Requirement:** <actor> can <capability>.
 - **Reason excluded:** <who excluded it, and why, in their words>.
+
+## Non-Functional Requirements
+
+Carry each item into the design's Non-Functional Requirements section. Write "None." if there are none. Unquantified items go to "Open questions", not here.
+
+### NFR-1 [Must] <short title>
+
+- **Requirement:** <observable quality with a measurable threshold>.
+- **Business need:** so that <beneficiary> <outcome>.
 
 ## Goals vs. Non-Goals
 
