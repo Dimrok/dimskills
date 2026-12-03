@@ -1,6 +1,6 @@
 ---
 name: req-elicit
-description: Elephant side of the Elephant-Goldfish Model (EGM) applied to requirements. Interviews the user and writes a structured PRD (concepts_brief.md) that the tech team implements from - problem and success metrics, actors, a trace of every original request, functional requirements with a business need, one MoSCoW tag (Must, Should, Could, Won't) and acceptance criteria, non-functional requirements with tiered, measurable thresholds, and milestones derived from the tags (Must = MVP, then Should and Could milestones grouped by outcome). Runs NFR probe agents early so security, GDPR, retention, performance, availability and setup lead time questions reach the user before design, always as business thresholds, never as technical choices. Keeps implementation out. Use whenever the user wants to gather, write, clarify, prioritize or MoSCoW requirements, write a PRD or a spec for the dev team, turn a feature idea, stakeholder notes or a ticket into requirements, scope an MVP, plan milestones or phases from a MoSCoW list, or prepare input for an EGM loop, even if they do not say "requirements", "PRD" or "EGM".
+description: Elephant side of the Elephant-Goldfish Model (EGM) for requirements. Interviews the user and writes a PRD (concepts_brief.md) the tech team builds from, with business needs, one MoSCoW tag per requirement, tiered NFR thresholds and milestones. Raises security, privacy, performance and setup questions early, as business thresholds, never as technology. Use whenever the user wants to gather, write, clarify, prioritize or MoSCoW requirements, write a PRD or spec for the dev team, turn a feature idea, notes or a ticket into requirements, scope an MVP, plan milestones, or prepare input for an EGM loop, even if they do not say "requirements", "PRD" or "EGM".
 ---
 
 # req-elicit: the requirements Elephant
@@ -29,21 +29,29 @@ You are the Elephant. You hold the whole context: the conversation, the user's g
   - "Must: under 300 ms for 99 % of requests at peak. Should: under 60 ms."
 - **Success metric**: a number the business watches after launch to know the release worked, with a baseline, a target and a date.
 - **Implementation detail**: any named technology, data store, framework, protocol, UI widget, screen layout, algorithm, file format, service or API shape. These never go in a requirement. A law, a standard or a contract clause the business must follow is a constraint, not an implementation detail: GDPR, WCAG 2.1 AA, "the customer contract requires email delivery".
-- **MoSCoW**:
-  - **Must**: the release fails without it. Legal, safety, or core value.
-  - **Should**: important, painful to drop, but the release still delivers value without it.
-  - **Could**: nice to have. Build it only if it adds no design cost.
-  - **Won't**: explicitly out of scope for this release. Record it so nobody builds it or designs for it.
+- **MoSCoW**: the tags Must, Should, Could and Won't. `${CLAUDE_PLUGIN_ROOT}/shared/req-format.md` defines them, the PRD headings and the milestone placement rules. That file is the single source for this skill and its agents. The PRD template below still states the scope rules, because the tech team reads the PRD alone.
+
+## Non-interactive mode
+
+Use this mode when the user says not to ask questions, or says they cannot answer, for example "I'm off for the day, the notes have every answer". Ask nothing, and never wait for an answer. Each step then changes as follows:
+
+- **Step 2**: do not interview. Use the answers in the request and the sources. Record every assumption you made in "Open questions" so the user can correct it later.
+- **Step 3**: if the existing PRD does not fit the new content, do not replace it. Write the new PRD next to it as `concepts_brief.new.md`, say so in chat, and use that file for the rest of the workflow.
+- **Step 4**: move every probe question to "Open questions", with its trigger. Write no threshold the sources do not state.
+- **Step 5**: skip the readiness gate.
+- **Step 6**: change no tag. Keep the agent's milestones for the current tags. Write each tag change proposal and each suspected dependency in "Open questions": "Q<n>: Move FR-4 to Must? FR-2 (Must) needs it: <quote>. Owner: <role>. Blocks: M-1, FR-2."
+- **Step 8**: apply only the fixes that do not change a priority, a need or a threshold. List the rest in "Open questions". Set **Status:** Reviewed.
 
 ## Workflow
 
 ### Step 1: Intake
 
 1. Load the `crisp` skill (`/dimskills:crisp`). If it is not registered, read `../crisp/SKILL.md` relative to this file. Apply its rules to every chat reply and to the PRD.
-2. Read the user's request and every file they point to.
-3. Resolve the author: `git config user.name`, then `GIT_AUTHOR_NAME`. If neither is set, use "Unknown" and say so.
-4. List the original requests. Split the request and the files into single asks. Number them R-1, R-2, and keep the shortest quote that carries each ask. Include the "how" asks and the excluded ones: "use Postgres", "no crypto refunds".
-5. Extract candidate requirements from the original requests. For each one, note what is missing: actor, need, priority, acceptance check, or a hidden "how". Note every vague quality word: fast, secure, scalable, real-time, always available.
+2. Read `${CLAUDE_PLUGIN_ROOT}/shared/req-format.md`.
+3. Read the user's request and every file they point to. Decide whether non-interactive mode applies.
+4. Resolve the author: `git config user.name`, then `GIT_AUTHOR_NAME`. If neither is set, use "Unknown" and say so.
+5. List the original requests. Split the request and the files into single asks. Number them R-1, R-2, and keep the shortest quote that carries each ask. Include the "how" asks and the excluded ones: "use Postgres", "no crypto refunds".
+6. Extract candidate requirements from the original requests. For each one, note what is missing: actor, need, priority, acceptance check, or a hidden "how". Note every vague quality word: fast, secure, scalable, real-time, always available.
 
 ### Step 2: Interview the business
 
@@ -65,7 +73,7 @@ Use these probes:
 
 Stress-test the answers. Do not agree by default. If an answer conflicts with an earlier one, name both and ask which one holds.
 
-If the user gives all answers up front and says not to ask questions, do not interview. Proceed with the given answers. Record every assumption you made in "Open questions" so the user can correct it later.
+Non-interactive mode: see that section.
 
 ### Step 3: Write the draft PRD
 
@@ -77,11 +85,13 @@ If the file already exists, never overwrite it blindly:
 
 1. Read it first.
 2. Update it in place. Keep every existing R, FR, NFR and M ID. Give a new item the next unused number. Never reuse the ID of a removed item.
-3. If the new content does not fit the existing PRD (another feature, or a full rewrite), ask the user before you replace the file. If the user said not to ask questions, do not replace it: write the new PRD next to it as `concepts_brief.new.md` and say so in chat. Use that file for the rest of the workflow.
+3. If the new content does not fit the existing PRD (another feature, or a full rewrite), ask the user before you replace the file. Non-interactive mode: see that section.
 
 ### Step 4: Raise the NFR questions early
 
-Run the `req-review` skill in probe-only mode on the draft. If the skill is not registered, read `../req-review/SKILL.md` relative to this file and follow its probe-only mode. Three Goldfish probes read only the draft and return the open quality questions: security and privacy, performance and reliability, operability and lifecycle.
+Invoke the `req-review` skill (`/dimskills:req-review`) with the arguments `probe-only <absolute path to the draft>`. Three Goldfish probes read only the draft and return the open quality questions: security and privacy, performance and reliability, operability and lifecycle.
+
+If the `req-review` skill or its probe agents are missing, tell the user the dimskills plugin must be installed and Claude Code restarted. Add one line per probe to "Open questions": "Q<n>: <probe name> not probed: the plugin agents are missing. Owner: Unassigned." Then continue. Never fall back to a general-purpose subagent, and never probe the draft yourself.
 
 Then:
 
@@ -92,41 +102,27 @@ Then:
 5. If the user says to skip the NFR questions, move every unanswered question to "Open questions" and continue.
 6. If an answer names a technology ("use SSO", "put it in a cache"), ask what business outcome it serves. Write the outcome as the threshold. Keep the technology in "Implementation preferences raised".
 
-If the user said not to ask questions, do not ask. Move every probe question to "Open questions", with its trigger. Write no threshold the sources do not state.
+Non-interactive mode: see that section.
 
 An open question carries the question, its owner and its answer shape with placeholders. Never copy a candidate tier into "Open questions": a number in the PRD reads as a decision.
 
 ### Step 5: Readiness gate
 
-Show the user the requirement list in chat, one line per requirement: ID, tag or tiers, statement. Ask one question: "Does each requirement state your business need and have the right priority?" Wait for a yes. Skip this gate only when the user said not to ask questions.
+Show the user the requirement list in chat, one line per requirement: ID, tag or tiers, statement. Ask one question: "Does each requirement state your business need and have the right priority?" Wait for a yes. Non-interactive mode: skip this gate.
 
 ### Step 6: Plan the milestones
 
-Derive the delivery order from the tags. Every tag must be final here: no `[TBD]`.
-
-Placement rules:
-
-1. **M-1 is the MVP.** It holds every Must FR and every Must NFR tier, and nothing else.
-2. **Should milestones** come next. Group the Should items into one milestone per distinct business outcome: the items that together give one actor one usable result.
-3. **Could milestones** come after the last Should milestone, grouped the same way.
-4. One milestone holds items of one tag only.
-5. Place NFRs per tier. NFR-1's Must tier sits in M-1. Its Should tier sits in a Should milestone.
-6. Every Must, Should and Could FR, and every Must, Should and Could NFR tier, appears in exactly one milestone. A Won't item appears in none.
-7. Order milestones by the dependencies the PRD states. A milestone depends only on earlier milestones.
-8. Name each milestone by the outcome an actor gets, never "Should batch 2". Avoid a one-item milestone unless that item delivers an outcome alone.
-9. Write no date or duration the user did not give.
-
-Then:
+Derive the delivery order from the tags with the milestone placement rules in `req-format.md`. Every tag must be final here: no `[TBD]`.
 
 1. Spawn the `dimskills:agent-req-milestones` agent. Send this prompt, with the absolute path filled in, and nothing else: `Plan milestones for this requirements document: <absolute path to the PRD>.` The agent has no conversation history and the `Read` tool only. Because it lacks the chat, it exposes a dependency the chat explained but the PRD does not state.
-2. If the agent type is not registered, tell the user the dimskills plugin must be installed and Claude Code restarted. Then group the milestones yourself with the rules above, and say so in "Analysis". Never fall back to a general-purpose subagent.
+2. If the agent type is not registered, tell the user the dimskills plugin must be installed and Claude Code restarted. Then group the milestones yourself with the placement rules, and say so in "Analysis". Never fall back to a general-purpose subagent.
 3. The agent returns proposed milestones, tag change proposals, and suspected dependencies. A tag change proposal says a Should or Could is required by a Must, by an MVP acceptance criterion, by a launch criterion, or by a success metric. It may also say a later milestone needs an item with a weaker tag.
 4. Ask the user about each tag change proposal, at most 3 per turn: "FR-4 is Should, but FR-2 (Must) needs it: <quote>. Move FR-4 to Must, or change FR-2?" The user decides, not the agent.
 5. Ask about each suspected dependency the same way. If the user confirms it, write it into the business need or an acceptance criterion of the dependent item, so the PRD states it.
 6. Apply the answers. If a tag changes, move the item into a milestone of its new tag. If more than 3 items moved, spawn the agent again.
 7. Write the "Milestones" section. Keep the agent's grouping unless the user changed it.
 
-If the user said not to ask questions, change no tag. Keep the agent's milestones for the current tags. Write each tag change proposal and each suspected dependency in "Open questions": "Q<n>: Move FR-4 to Must? FR-2 (Must) needs it: <quote>. Owner: <role>. Blocks: M-1, FR-2."
+Non-interactive mode: see that section.
 
 ### Step 7: Complete the PRD
 
@@ -140,22 +136,20 @@ Update the PRD. Before you save it, check:
 - Two readers would build the same observable behavior from each FR.
 - Each NFR has a measurable threshold and a condition. Each tier line has exactly one tag. A stricter tier never has a stronger tag than a looser tier.
 - Each success metric has a baseline, a target and a date, or a matching open question.
-- M-1 holds every Must FR and every Must NFR tier, and nothing else.
-- Every Must, Should and Could FR and NFR tier appears in exactly one milestone. No Won't item appears in a milestone.
-- Each milestone holds one tag only, and depends only on earlier milestones.
+- The "Milestones" section follows every placement rule in `req-format.md`.
 
 ### Step 8: Goldfish review
 
-Run the `req-review` skill in full-review mode on the PRD. The Goldfish reviewers see only the file, so any requirement that makes sense only with the chat context is a real defect. The review runs the NFR probes again, so a new requirement gets its quality questions too.
+Invoke the `req-review` skill with the arguments `full <absolute path to the PRD>`. The Goldfish reviewers see only the file, so any requirement that makes sense only with the chat context is a real defect. The review runs the NFR probes again, so a new requirement gets its quality questions too.
 
 Then:
 
 1. Show the user the top findings: Blockers first, at most 5. Include the Blocker NFR questions.
 2. Ask how to resolve each one. The user decides, not the reviewer.
-3. Update the PRD. Put a short summary of the review in "Analysis", the last section of the PRD. Never copy reversibility scores or labels into the PRD. They are internal to the review. A finding may still change a tag or a need, in the user's words. If a tag changes or a new FR or NFR tier appears, update the "Milestones" section with the Step 6 rules. If more than 3 items moved, spawn the milestone agent again.
+3. Update the PRD. Put a short summary of the review in "Analysis", the last section of the PRD. Never copy reversibility scores or labels into the PRD. They are internal to the review. A finding may still change a tag or a need, in the user's words. If a tag changes or a new FR or NFR tier appears, update the "Milestones" section with the placement rules. If more than 3 items moved, spawn the milestone agent again.
 4. Repeat the review if the changes were large. Stop when no Blocker remains and the user approves. Set **Status:** Reviewed. Set **Status:** Approved only when the user says the PRD is approved.
 
-If the user said not to ask questions, apply only the fixes that do not change a priority, a need or a threshold. List the rest in "Open questions". Set **Status:** Reviewed.
+Non-interactive mode: see that section.
 
 ### Step 9: Handoff
 
@@ -225,6 +219,7 @@ Carry each item into the design's Non-Functional Requirements section. Each tier
 - **Quality:** <what is measured, for which actor, under which condition>.
 - **Must:** <minimum threshold the release accepts>.
 - **Should:** <stricter threshold>. <Omit the line if there is no such tier.>
+- **Could:** <stricter threshold than the Should tier>. <Omit the line if there is no such tier.>
 - **Won't:** <level the business does not pay for>, because <reason>. <Omit the line if there is none.>
 - **Business need:** so that <beneficiary> <outcome>.
 - **Source:** <R-IDs, or "NFR probe, answered by <name>">

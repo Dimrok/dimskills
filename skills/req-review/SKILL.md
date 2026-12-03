@@ -7,35 +7,46 @@ description: Goldfish side of the Elephant-Goldfish Model (EGM) applied to requi
 
 A Goldfish has no memory. It reads the requirements document as a new team member would, with none of the conversation that produced it. That gap is the point: a requirement that only makes sense with the chat context fails the implementer the same way. The Elephant (the `req-elicit` skill or the user) holds the context and decides what to do with each finding.
 
+## Arguments
+
+The arguments are `[probe-only|full] [path]`:
+
+- If the first word is `probe-only` or `full`, it sets the mode, and the rest is the path. Otherwise the whole argument is the path, and the mode is `full`.
+- If no path is given, use `concepts_brief.md` in the working directory. If that file does not exist, ask the user for the path and stop.
+- If the user asks in words ("only the NFR questions", "just the probes"), use `probe-only`.
+
+Examples: `full /work/concepts_brief.md`, `probe-only /work/concepts_brief.md`, `specs/prd.md`.
+
 ## Input
 
-- The path to a requirements document. If none is given, use `concepts_brief.md` in the working directory. If that file does not exist, ask the user for the path and stop.
-- The expected format is the PRD that `req-elicit` writes. Each functional requirement has a `### FR-<n> [<tag>] <title>` heading, a **Requirement** line, a **Business need** line and **Acceptance criteria**. A Won't requirement has a **Reason excluded** line instead of a business need. Each non-functional requirement has a `### NFR-<n> <title>` heading with no tag, a **Quality** line, one threshold line per tier (`- **Must:** ...`, `- **Should:** ...`), and a **Business need** line. A "Milestones" section can follow, with `### M-<n> [<tag>] <name>` headings: M-1 is the MVP and holds the Must items, later milestones hold the Should items, then the Could items. Other formats are allowed. Review them as they are, and report a format finding if requirements cannot be told apart.
+The expected format is the PRD that `req-elicit` writes. `${CLAUDE_PLUGIN_ROOT}/shared/req-format.md` defines its headings and tags. Other formats are allowed. Review them as they are, and report a format finding if requirements cannot be told apart.
 
 ## Lenses and probes
 
-Each lens and each probe has a persona file in `agents/`, next to this file. A lens finds defects in what the document says. A probe finds the quality questions the document does not answer yet.
+Each lens and each probe has a persona file in `personas/`, next to this file. A lens finds defects in what the document says. A probe finds the quality questions the document does not answer yet.
 
 | Lens | File | Question it asks |
 | :--- | :--- | :--- |
-| Business need | `agents/business-need.md` | Does each requirement trace to a stated business outcome for a named beneficiary? |
-| Implementation leak | `agents/implementation-leak.md` | Does any requirement say how to build it? |
-| Ambiguity | `agents/ambiguity.md` | Would two implementers build different things from it? |
-| MoSCoW | `agents/moscow.md` | Does each requirement have exactly one tag, and do the tags narrow scope coherently? |
-| Reversibility | `agents/reversibility.md` | If this requirement ships and later proves wrong, how hard is it to undo? |
+| Business need | `personas/business-need.md` | Does each requirement trace to a stated business outcome for a named beneficiary? |
+| Implementation leak | `personas/implementation-leak.md` | Does any requirement say how to build it? |
+| Ambiguity | `personas/ambiguity.md` | Would two implementers build different things from it? |
+| MoSCoW | `personas/moscow.md` | Does each requirement have exactly one tag, and do the tags narrow scope coherently? |
+| Reversibility | `personas/reversibility.md` | If this requirement ships and later proves wrong, how hard is it to undo? |
 
 | Probe | File | Categories it asks about |
 | :--- | :--- | :--- |
-| Security and privacy | `agents/nfr-security-privacy.md` | Access, sensitive actions, audit trail, personal data, retention, GDPR requests, residency, third parties |
-| Performance and reliability | `agents/nfr-performance-reliability.md` | Response time, data freshness, volume, peak load, deadlines, availability, data loss tolerance, recovery time |
-| Operability and lifecycle | `agents/nfr-operability-lifecycle.md` | Setup lead time, change lead time, support, failure notice, migration, rollout, compatibility, languages, accessibility, cost |
+| Security and privacy | `personas/nfr-security-privacy.md` | Access, sensitive actions, audit trail, personal data, retention, GDPR requests, residency, third parties |
+| Performance and reliability | `personas/nfr-performance-reliability.md` | Response time, data freshness, volume, peak load, deadlines, availability, data loss tolerance, recovery time |
+| Operability and lifecycle | `personas/nfr-operability-lifecycle.md` | Setup lead time, change lead time, support, failure notice, migration, rollout, compatibility, languages, accessibility, cost |
 
-The probes share `agents/_nfr.md`. A probe question never asks for a technical answer. It asks for a business threshold with a MoSCoW tag, such as "Must: answer within 300 ms for 99 % of clicks at peak. Should: within 60 ms."
+The probes share `personas/_nfr.md`. A probe question never asks for a technical answer. It asks for a business threshold with a MoSCoW tag, such as "Must: answer within 300 ms for 99 % of clicks at peak. Should: within 60 ms."
 
 ## Modes
 
-- **Full review** (default): run the five lenses and the three probes. Write the report.
-- **Probe only**: `req-elicit` asks for it during its interview. Run the three probes only. Skip Step 4. In Step 5, return the merged questions only. Write no file.
+The first argument sets the mode (see "Arguments").
+
+- **`full`** (default): run the five lenses and the three probes. Write the report.
+- **`probe-only`**: `req-elicit` uses it during its interview. Run the three probes only. Skip Step 4. In Step 5, return the merged questions only. Write no file.
 
 ## Workflow
 
@@ -54,7 +65,7 @@ If the subagent tool (Claude Code: `Agent`) or any agent type the mode needs is 
 
 ### Step 2: Spawn the agents in parallel
 
-Spawn every agent the mode needs in the same turn, so no agent sees another agent's output. Full review: eight agents. Probe only: three agents. Resolve the absolute path of the target document first. Send each agent this prompt, with the placeholder filled in, and nothing else:
+Spawn every agent the mode needs in the same turn, so they run in parallel. Full review: eight agents. Probe only: three agents. Resolve the absolute path of the target document first. Send each agent this prompt, with the placeholder filled in, and nothing else:
 
 ```
 Review this requirements document: <absolute path to the document>.
@@ -64,7 +75,7 @@ Never add a summary of the conversation, the user's intent, or your own opinion 
 
 ### Step 3: Merge the findings
 
-1. Collect every report.
+1. Collect every report. If an agent fails or returns nothing, mark its lens or probe "not run". Name it in the report summary and in chat. Never fill the gap yourself.
 2. Merge findings that point at the same requirement and the same defect. Keep the highest severity, and list every lens that raised it.
 3. Drop findings that ask for implementation detail. A requirements review must never push "how" into the document.
 4. Sort: Blocker, then Major, then Nit. Within a severity, sort by requirement ID.
@@ -73,7 +84,7 @@ Never add a summary of the conversation, the user's intent, or your own opinion 
 
 ### Step 4: Write the report
 
-Write `requirements_review.md` next to the reviewed document. Use this template:
+Write `requirements_review.md` next to the reviewed document. If that file exists, write `requirements_review-2.md`, or the next unused number. Never overwrite an earlier report: the user may still be working from it. Use this template:
 
 ```markdown
 # Requirements review: <document name>
@@ -85,7 +96,7 @@ Write `requirements_review.md` next to the reviewed document. Use this template:
 
 ## Summary
 
-<Counts per severity. One sentence on the main risk.>
+<Counts per severity. One sentence on the main risk. The lenses or probes marked "not run", if any.>
 
 ## Findings
 
@@ -127,6 +138,7 @@ Reply with:
 3. The Blockers, one line each: ID, defect, suggested fix.
 4. The NFR questions tagged Blocker, one line each: category, question.
 5. The requirements scored Irreversible, one line each.
+6. The lenses or probes marked "not run", if any.
 
 In probe-only mode, reply with the merged questions only, in the format of the "NFR questions for the user" section.
 

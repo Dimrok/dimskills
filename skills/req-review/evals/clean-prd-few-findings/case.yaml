@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: clean-prd-few-findings
+expected_outcome: |
+  The PRD is well formed: one tag per requirement, business needs, acceptance
+  criteria, a Won't, a tiered NFR with a condition, a success metric with a
+  baseline, a target and a date, and milestones that follow the placement
+  rules. The review raises no Blocker and at most 2 Majors. It catches a
+  reviewer that flags too much.
+context:
+  scaffold_script: place-files.sh

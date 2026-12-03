@@ -7,7 +7,19 @@ Claude Code plugin with four skills:
 - `req-elicit`: the Elephant. Interviews you and writes a PRD (`concepts_brief.md`) the tech team implements from: problem and success metrics, actors, a trace of every original ask, functional requirements with a business need, one MoSCoW tag (Must, Should, Could, Won't) and acceptance criteria, non-functional requirements with tiered thresholds ("Must: under 300 ms p99 at peak. Should: under 60 ms."), and milestones derived from the tags: M-1 is the MVP (every Must), then Should and Could milestones grouped by outcome. A Goldfish planner agent proposes the grouping and flags a Should or Could that a Must needs, so you can move it into the MVP. The same file feeds `/egm:egm-draft`.
 - `req-review`: the Goldfish. Fresh subagents review a requirements file through five lenses (business need, implementation leak, ambiguity, MoSCoW, reversibility) and three NFR probes (security and privacy, performance and reliability, operability and lifecycle). The probes raise the questions the tech team asks late, such as retention, GDPR requests, response time, availability and setup lead time. They always ask for a business threshold, never for a technology. `req-elicit` runs the probes early, during the interview.
 
-`req-elicit` and `req-review` apply the [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) to requirements instead of implementation. Both load `crisp` for the text they write. They do not need the EGM plugin. Install it only if you want to feed `concepts_brief.md` into an EGM implementation loop (`/egm:egm-draft`). `req-review` runs each lens and probe, and `req-elicit` runs the milestone planner, as a plugin agent (`agents/agent-req-*.md`) with no CLAUDE.md and the `Read` tool only: no commands, no search, no internet. `req-review` refuses to run if its agents are not registered. If the milestone planner is not registered, `req-elicit` groups the milestones itself and says so.
+`req-elicit` and `req-review` apply the [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) to requirements instead of implementation. Both load `crisp` for the text they write. They do not need the EGM plugin. Install it only if you want to feed `concepts_brief.md` into an EGM implementation loop (`/egm:egm-draft`). `req-review` runs each lens and probe, and `req-elicit` runs the milestone planner, as a plugin agent (`agents/agent-req-*.md`) with no CLAUDE.md and the `Read` tool only: no commands, no search, no internet. Each agent reads its instructions from `skills/<skill>/personas/`. The MoSCoW tags, the PRD headings and the milestone placement rules live in one file, `shared/req-format.md`. `req-review` refuses to run if its agents are not registered. If the milestone planner is not registered, `req-elicit` groups the milestones itself and says so. If the probe agents are not registered, `req-elicit` records each probe as "not probed" in its open questions.
+
+## Requirements
+
+- Claude Code v2.1.271 or later. The agents use `omitClaudeMd: true` to start without your CLAUDE.md files. On an older version, they may load them, and nothing warns you.
+
+## Cost
+
+The requirements skills spawn several agents. Each agent is a separate model call.
+
+- `req-review` full review: 8 agents (5 lenses, 3 probes). Probe-only: 3 agents.
+- `req-elicit` full run: 3 probe agents, 1 milestone planner, then a full review with 8 agents. That is 12 agents, and more if a review or milestone plan repeats.
+- An older version with 5 agents took about 5 minutes on the test notes, against 44 s without the skill. Expect longer runs now.
 
 ## Install
 
@@ -23,7 +35,7 @@ Restart Claude Code. The skills are then available:
 - `crisp`: say "crisp" or run `/dimskills:crisp`.
 - `clarity`: run `/dimskills:clarity <prompt>`. It outputs the clarified prompt and never executes it.
 - `req-elicit`: run `/dimskills:req-elicit <feature idea or notes file>`.
-- `req-review`: run `/dimskills:req-review <path to requirements file>`. The default is `concepts_brief.md`.
+- `req-review`: run `/dimskills:req-review [probe-only|full] <path to requirements file>`. The default mode is `full` and the default path is `concepts_brief.md`. `probe-only` runs only the 3 NFR probes and writes no file.
 
 ## Always-on mode (optional)
 

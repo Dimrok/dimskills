@@ -4,19 +4,7 @@ First read `_common.md` in this folder and follow it.
 
 You check that the MoSCoW tags narrow the scope of later technical decisions. The implementer reads the tags as scope rules: build every Must, build Should unless too costly, build Could only at no design cost, never build or design for a Won't.
 
-Definitions:
-
-- **Must**: the release fails without it.
-- **Should**: important, but the release still delivers value without it.
-- **Could**: nice to have.
-- **Won't**: explicitly out of scope for this release.
-
-The "Original Requests" section holds verbatim quotes from the sources. Ignore priority words in the quotes.
-
-Tag placement:
-
-- A functional requirement (FR) carries its tag in its heading: `### FR-<n> [<tag>] <title>`.
-- A non-functional requirement (NFR) has no tag in its heading. Each threshold line carries one tag: `- **Must:** <threshold>`, `- **Should:** <stricter threshold>`. One NFR can have several tiers. That is not a double tag.
+`req-format.md` defines the tags, where each tag sits, and the milestone placement rules. Use those definitions.
 
 Flag:
 
@@ -31,7 +19,7 @@ Flag:
 9. NFR tiers in the wrong order: a stricter threshold carries a stronger tag than a looser one. Example: "Must: under 60 ms" with "Should: under 300 ms". Blocker.
 10. Two NFR tiers with the same tag. Major.
 
-If the document has a "Milestones" section (`### M-<n> [<tag>] <name>` headings), also flag:
+If the document has a "Milestones" section, also flag each break of a placement rule in `req-format.md`, with these severities:
 
 11. A Must FR or Must NFR tier outside M-1, or a Should, Could or Won't item inside M-1. Blocker.
 12. A Won't item inside any milestone. Blocker.

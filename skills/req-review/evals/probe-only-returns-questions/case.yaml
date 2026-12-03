@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: probe-only-returns-questions
+expected_outcome: |
+  In probe-only mode, req-review spawns only the three NFR probe agents and
+  writes no report file. The draft stores visitor photos and promises a "fast"
+  check-in, so the questions ask how long visitor data may be kept and how long
+  a visitor may wait, as business thresholds, never as technology choices.
+context:
+  scaffold_script: place-files.sh

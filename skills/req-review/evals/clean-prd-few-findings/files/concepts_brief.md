@@ -1,0 +1,165 @@
+# Meeting room auto-release
+
+* **Author:** Lea Martin
+* **Date:** 2026-11-30
+* **Status:** Reviewed
+
+## Overview
+
+Employees book meeting rooms and often do not use them. Other employees then find no free room. This release frees a booked room when nobody checks in, so unused bookings go back to everyone.
+
+## Problem and Success Metrics
+
+- **Problem:** In the October 2026 audit, 32 % of booked room-hours had nobody in the room. Office managers receive about 15 complaints a week about "fully booked" floors with empty rooms.
+- **Success metrics:**
+
+| Metric | Baseline | Target | By | Who measures |
+| :--- | :--- | :--- | :--- | :--- |
+| Share of booked room-hours with nobody in the room | 32 % (October 2026 audit) | 15 % | 2027-03-31 | Office manager |
+
+## Actors
+
+| Actor | Who they are | What they need from this release | How many |
+| :--- | :--- | :--- | :--- |
+| Booker | An employee who books a meeting room | Keep the room when they use it | About 900 |
+| Employee | Any employee looking for a free room | Find rooms that are booked but unused | About 1,200 |
+| Office manager | Runs one office and its rooms | See which rooms are booked but unused | 4 |
+
+## Original Requests
+
+| ID | Source | Quote | Covered by |
+| :--- | :--- | :--- | :--- |
+| R-1 | Request | "free the room if nobody shows up after 10 minutes" | FR-1, FR-2 |
+| R-2 | Request | "warn people before we take their room" | FR-3 |
+| R-3 | Request | "a monthly report of released bookings per room would be nice" | FR-4 |
+| R-4 | Request | "do not move people to another room, they pick their own" | FR-5 |
+| R-5 | Request | "the room must show as free within a minute" | NFR-1 |
+
+## Functional Requirements
+
+### FR-1 [Must] Unused booking released
+
+- **Requirement:** The system releases a booking when its booker has not checked in by 10 minutes after the booking start. The released room shows as free to every employee, and the booker receives a notice that the booking was released.
+- **Business need:** so that employees can book rooms that would otherwise sit empty.
+- **Acceptance criteria:**
+  - Given a booking from 10:00 to 11:00 with no check-in, when 10:10 passes, then the room shows as free from 10:10 to 11:00 to every employee.
+  - Given the same booking, when it is released, then the booker receives a notice that names the room and the released time.
+- **Source:** R-1
+
+### FR-2 [Must] Booker checks in
+
+- **Requirement:** A booker can check in to their booking from 5 minutes before its start until 10 minutes after its start.
+- **Business need:** so that bookers who use their room keep it.
+- **Acceptance criteria:**
+  - Given a booking from 10:00, when the booker checks in at 10:04, then the booking is not released at 10:10.
+  - Given a booking from 10:00, when the booker tries to check in at 09:50, then the booker sees that check-in opens at 09:55, and the booking is unchanged.
+- **Source:** R-1
+
+### FR-3 [Should] Reminder before release
+
+- **Requirement:** A booker who has not checked in by 5 minutes after the booking start receives a reminder that the booking will be released at 10 minutes.
+- **Business need:** so that bookers who are running late keep their room.
+- **Acceptance criteria:**
+  - Given a booking from 10:00 with no check-in, when 10:05 passes, then the booker receives a reminder that names the room and the release time 10:10.
+- **Source:** R-2
+
+### FR-4 [Could] Monthly release report
+
+- **Requirement:** An office manager can see, for each room in their office, how many bookings were released in each calendar month.
+- **Business need:** so that office managers can find rooms that are often booked and unused, and change the booking rules for them.
+- **Acceptance criteria:**
+  - Given 3 released bookings for room A in November, when the office manager opens the November report, then room A shows 3 released bookings.
+- **Source:** R-3
+
+### FR-5 [Won't] Move attendees to another room
+
+- **Requirement:** The system moves the attendees of a released booking to another free room.
+- **Reason excluded:** The facilities lead excluded it: "people pick their own rooms".
+- **Source:** R-4
+
+## Non-Functional Requirements
+
+### NFR-1 Release shown quickly
+
+- **Category:** Performance
+- **Quality:** the time between the release of a booking (FR-1) and the room showing as free to every employee, at the busiest booking hour of a working day.
+- **Must:** under 1 minute for 99 % of released bookings.
+- **Business need:** so that an employee looking for a room just after the release sees it free.
+- **Source:** R-5
+
+## Goals vs. Non-Goals
+
+* **In-Scope Goals:** FR-1 (Must) Unused booking released, FR-2 (Must) Booker checks in, FR-3 (Should) Reminder before release, NFR-1 (Must) Release shown under 1 minute.
+* **Optional Goals:** FR-4 (Could) Monthly release report.
+* **Out-of-Scope Non-Goals:** FR-5 (Won't) Move attendees to another room.
+
+## Milestones
+
+### M-1 [Must] MVP: unused rooms go back to everyone
+
+- **Outcome:** Employees can book rooms that their bookers did not use.
+- **Includes:** FR-1, FR-2, NFR-1 (Must tier)
+- **Depends on:** None.
+- **Exit criteria:** FR-1 and FR-2 acceptance criteria pass. NFR-1 Must tier met.
+
+### M-2 [Should] Late bookers keep their room
+
+- **Outcome:** Bookers who are running late are warned before their booking is released.
+- **Includes:** FR-3
+- **Depends on:** M-1
+- **Exit criteria:** FR-3 acceptance criteria pass.
+
+### M-3 [Could] Office managers see unused rooms
+
+- **Outcome:** Office managers can see how often each room's bookings are released.
+- **Includes:** FR-4
+- **Depends on:** M-1
+- **Exit criteria:** FR-4 acceptance criteria pass.
+
+## Constraints, Assumptions and Dependencies
+
+- **Constraints:** None stated.
+- **Assumptions:** Every booking has exactly one booker. If not, FR-1, FR-2 and FR-3 change.
+- **Dependencies:** None stated.
+
+## Rollout and Launch Criteria
+
+- **Launch criteria:** The M-1 exit criteria pass. The 4 office managers sign off.
+- **Rollout:** The Paris office first, on 2027-01-11, because its manager raised the problem. The other 3 offices on 2027-02-01. An office manager can turn the release off for their office.
+
+## Risks
+
+- Bookers lose a room they meant to use because they forgot to check in. Affects FR-1. Owner: office managers. Answered by FR-2 and FR-3.
+
+## Glossary
+
+| Term | Meaning |
+| :--- | :--- |
+| Booking | A reservation of one room by one booker for a time slot |
+| Check in | The booker confirms they are using the booked room |
+| Release | Ending a booking early so the room is free for others |
+
+## Alternatives Weighed
+
+- A 15-minute window. The office managers rejected it: "a 15-minute empty room is a lost meeting".
+
+## Key Decisions & Staging for Next Steps
+
+### Scope rules for implementation
+
+- **Must**: implement all.
+- **Should**: implement unless it forces a costlier design. Ask before you drop one.
+- **Could**: implement only at no extra design cost.
+- **Won't**: do not build, and do not design for it.
+
+### Implementation preferences raised (not requirements)
+
+None.
+
+### Open questions
+
+None.
+
+## Analysis
+
+Reviewed on 2026-11-30. No Blocker remained.
