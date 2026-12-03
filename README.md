@@ -1,8 +1,9 @@
 # dimskills
 
-Claude Code plugin with three skills:
+Claude Code plugin with four skills:
 
 - `crisp`: writing rules for short, unambiguous, action-first replies.
+- `clarity`: the prompt Goldfish. An isolated Opus agent with no history reviews one prompt, removes guessed answers that shadow the right one ("Is it MoSCoW?"), rewrites it into its simplest one-reading form, and asks at most four questions with suggested answers.
 - `req-elicit`: the Elephant. Interviews you until each functional requirement states a business need and has one MoSCoW tag (Must, Should, Could, Won't). Writes `concepts_brief.md` for `/egm:egm-draft`.
 - `req-review`: the Goldfish. Fresh subagents review a requirements file through five lenses: business need, implementation leak, ambiguity, MoSCoW, reversibility.
 
@@ -20,6 +21,7 @@ In Claude Code, run:
 Restart Claude Code. The skills are then available:
 
 - `crisp`: say "crisp" or run `/dimskills:crisp`.
+- `clarity`: run `/dimskills:clarity <prompt>`. It outputs the clarified prompt and never executes it.
 - `req-elicit`: run `/dimskills:req-elicit <feature idea or notes file>`.
 - `req-review`: run `/dimskills:req-review <path to requirements file>`. The default is `concepts_brief.md`.
 
@@ -37,6 +39,21 @@ If `CLAUDE_CONFIG_DIR` is set, create the file there instead: `touch "$CLAUDE_CO
 
 Disable for one session: say "stop crisp".
 Disable permanently: delete the flag file.
+
+## Clarity hook (optional)
+
+The plugin has a UserPromptSubmit hook. If a flag file exists, it asks Claude to run `clarity` on every prompt, then execute the clarified prompt. Slash commands and short replies (yes, ok, a number) are skipped. Each clarified prompt costs one or two Opus calls.
+
+Enable:
+
+```sh
+touch ~/.claude/.clarity-always
+```
+
+Disable for one session: say "stop clarity".
+Disable permanently: delete the flag file.
+
+The clarity agent sees only the prompt, not earlier messages. To check an anchor set earlier in the session, include it in the prompt.
 
 ## Update
 

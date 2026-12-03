@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: vague-prompt-with-guess
+expected_outcome: |
+  The reply flags that 'faster' is unquantified and the app part is unnamed, treats 'the database is the problem' as a guess that the clarified prompt does not present as fact, and asks 1 to 4 questions, each with suggested answers. Nothing is executed.

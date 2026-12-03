@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "dimskills",
-      "description": "crisp writing rules with an optional always-on hook, plus req-elicit and req-review for EGM-style functional requirements.",
+      "description": "crisp writing rules with an optional always-on hook, clarity prompt review with an optional per-prompt hook, plus req-elicit and req-review for EGM-style functional requirements.",
       "source": "./",
       "category": "productivity"
     }

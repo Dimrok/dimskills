@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: clear-prompt-no-questions
+expected_outcome: |
+  The agent finds the prompt clear: zero questions. The clarified prompt keeps getUsr, getUser, src/api/users.ts and the no-other-change rule. Nothing is executed.
