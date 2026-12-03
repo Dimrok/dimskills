@@ -10,7 +10,7 @@ A Goldfish has no memory. It reads the requirements document as a new team membe
 ## Input
 
 - The path to a requirements document. If none is given, use `concepts_brief.md` in the working directory. If that file does not exist, ask the user for the path and stop.
-- The expected format is the PRD that `req-elicit` writes. Each functional requirement has a `### FR-<n> [<tag>] <title>` heading, a **Requirement** line, a **Business need** line and **Acceptance criteria**. A Won't requirement has a **Reason excluded** line instead of a business need. Each non-functional requirement has a `### NFR-<n> <title>` heading with no tag, a **Quality** line, one threshold line per tier (`- **Must:** ...`, `- **Should:** ...`), and a **Business need** line. Other formats are allowed. Review them as they are, and report a format finding if requirements cannot be told apart.
+- The expected format is the PRD that `req-elicit` writes. Each functional requirement has a `### FR-<n> [<tag>] <title>` heading, a **Requirement** line, a **Business need** line and **Acceptance criteria**. A Won't requirement has a **Reason excluded** line instead of a business need. Each non-functional requirement has a `### NFR-<n> <title>` heading with no tag, a **Quality** line, one threshold line per tier (`- **Must:** ...`, `- **Should:** ...`), and a **Business need** line. A "Milestones" section can follow, with `### M-<n> [<tag>] <name>` headings: M-1 is the MVP and holds the Must items, later milestones hold the Should items, then the Could items. Other formats are allowed. Review them as they are, and report a format finding if requirements cannot be told apart.
 
 ## Lenses and probes
 

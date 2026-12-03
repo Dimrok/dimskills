@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-concepts_brief.md has the headings Overview, Analysis, Functional Requirements, Goals vs. Non-Goals, Alternatives Weighed, and Key Decisions & Staging for Next Steps
+concepts_brief.md has the headings Overview, Analysis, Functional Requirements, Goals vs. Non-Goals, Milestones, Alternatives Weighed, and Key Decisions & Staging for Next Steps

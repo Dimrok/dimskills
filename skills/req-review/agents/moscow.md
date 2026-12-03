@@ -30,3 +30,11 @@ Flag:
 8. The Goals vs. Non-Goals section, if present, does not match the tags. Major.
 9. NFR tiers in the wrong order: a stricter threshold carries a stronger tag than a looser one. Example: "Must: under 60 ms" with "Should: under 300 ms". Blocker.
 10. Two NFR tiers with the same tag. Major.
+
+If the document has a "Milestones" section (`### M-<n> [<tag>] <name>` headings), also flag:
+
+11. A Must FR or Must NFR tier outside M-1, or a Should, Could or Won't item inside M-1. Blocker.
+12. A Won't item inside any milestone. Blocker.
+13. A Must, Should or Could item in no milestone, or in two. Major.
+14. A milestone that mixes tags, or whose heading tag does not match its items. Major.
+15. A milestone that depends on a later milestone, or an item that needs an item from a later milestone. Blocker. Name both IDs.

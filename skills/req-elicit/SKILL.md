@@ -1,6 +1,6 @@
 ---
 name: req-elicit
-description: Elephant side of the Elephant-Goldfish Model (EGM) applied to requirements. Interviews the user and writes a structured PRD (concepts_brief.md) that the tech team implements from - problem and success metrics, actors, a trace of every original request, functional requirements with a business need, one MoSCoW tag (Must, Should, Could, Won't) and acceptance criteria, and non-functional requirements with tiered, measurable thresholds. Runs NFR probe agents early so security, GDPR, retention, performance, availability and setup lead time questions reach the user before design, always as business thresholds, never as technical choices. Keeps implementation out. Use whenever the user wants to gather, write, clarify, prioritize or MoSCoW requirements, write a PRD or a spec for the dev team, turn a feature idea, stakeholder notes or a ticket into requirements, scope an MVP, or prepare input for an EGM loop, even if they do not say "requirements", "PRD" or "EGM".
+description: Elephant side of the Elephant-Goldfish Model (EGM) applied to requirements. Interviews the user and writes a structured PRD (concepts_brief.md) that the tech team implements from - problem and success metrics, actors, a trace of every original request, functional requirements with a business need, one MoSCoW tag (Must, Should, Could, Won't) and acceptance criteria, non-functional requirements with tiered, measurable thresholds, and milestones derived from the tags (Must = MVP, then Should and Could milestones grouped by outcome). Runs NFR probe agents early so security, GDPR, retention, performance, availability and setup lead time questions reach the user before design, always as business thresholds, never as technical choices. Keeps implementation out. Use whenever the user wants to gather, write, clarify, prioritize or MoSCoW requirements, write a PRD or a spec for the dev team, turn a feature idea, stakeholder notes or a ticket into requirements, scope an MVP, plan milestones or phases from a MoSCoW list, or prepare input for an EGM loop, even if they do not say "requirements", "PRD" or "EGM".
 ---
 
 # req-elicit: the requirements Elephant
@@ -69,14 +69,14 @@ If the user gives all answers up front and says not to ask questions, do not int
 
 ### Step 3: Write the draft PRD
 
-When each candidate has an actor and a capability, write the PRD with **Status:** Draft. Use the template below. Fill only what the user or the sources stated. Leave the rest to "Open questions". In a draft, an FR whose priority is not settled yet has the tag `[TBD]`. Step 6 rejects any `[TBD]` that remains.
+When each candidate has an actor and a capability, write the PRD with **Status:** Draft. Use the template below. Fill only what the user or the sources stated. Leave the rest to "Open questions". In a draft, an FR whose priority is not settled yet has the tag `[TBD]`. Step 6 needs every tag settled, so resolve each `[TBD]` before it.
 
 Write `concepts_brief.md` in the working directory, unless the user named another path. `/egm:egm-draft` reads `concepts_brief.md` as its first input, so keep the file name and the headings.
 
 If the file already exists, never overwrite it blindly:
 
 1. Read it first.
-2. Update it in place. Keep every existing R, FR and NFR ID. Give a new item the next unused number. Never reuse the ID of a removed item.
+2. Update it in place. Keep every existing R, FR, NFR and M ID. Give a new item the next unused number. Never reuse the ID of a removed item.
 3. If the new content does not fit the existing PRD (another feature, or a full rewrite), ask the user before you replace the file. If the user said not to ask questions, do not replace it: write the new PRD next to it as `concepts_brief.new.md` and say so in chat. Use that file for the rest of the workflow.
 
 ### Step 4: Raise the NFR questions early
@@ -100,7 +100,35 @@ An open question carries the question, its owner and its answer shape with place
 
 Show the user the requirement list in chat, one line per requirement: ID, tag or tiers, statement. Ask one question: "Does each requirement state your business need and have the right priority?" Wait for a yes. Skip this gate only when the user said not to ask questions.
 
-### Step 6: Complete the PRD
+### Step 6: Plan the milestones
+
+Derive the delivery order from the tags. Every tag must be final here: no `[TBD]`.
+
+Placement rules:
+
+1. **M-1 is the MVP.** It holds every Must FR and every Must NFR tier, and nothing else.
+2. **Should milestones** come next. Group the Should items into one milestone per distinct business outcome: the items that together give one actor one usable result.
+3. **Could milestones** come after the last Should milestone, grouped the same way.
+4. One milestone holds items of one tag only.
+5. Place NFRs per tier. NFR-1's Must tier sits in M-1. Its Should tier sits in a Should milestone.
+6. Every Must, Should and Could FR, and every Must, Should and Could NFR tier, appears in exactly one milestone. A Won't item appears in none.
+7. Order milestones by the dependencies the PRD states. A milestone depends only on earlier milestones.
+8. Name each milestone by the outcome an actor gets, never "Should batch 2". Avoid a one-item milestone unless that item delivers an outcome alone.
+9. Write no date or duration the user did not give.
+
+Then:
+
+1. Spawn the `dimskills:agent-req-milestones` agent. Send this prompt, with the absolute path filled in, and nothing else: `Plan milestones for this requirements document: <absolute path to the PRD>.` The agent has no conversation history and the `Read` tool only. Because it lacks the chat, it exposes a dependency the chat explained but the PRD does not state.
+2. If the agent type is not registered, tell the user the dimskills plugin must be installed and Claude Code restarted. Then group the milestones yourself with the rules above, and say so in "Analysis". Never fall back to a general-purpose subagent.
+3. The agent returns proposed milestones, tag change proposals, and suspected dependencies. A tag change proposal says a Should or Could is required by a Must, by an MVP acceptance criterion, by a launch criterion, or by a success metric. It may also say a later milestone needs an item with a weaker tag.
+4. Ask the user about each tag change proposal, at most 3 per turn: "FR-4 is Should, but FR-2 (Must) needs it: <quote>. Move FR-4 to Must, or change FR-2?" The user decides, not the agent.
+5. Ask about each suspected dependency the same way. If the user confirms it, write it into the business need or an acceptance criterion of the dependent item, so the PRD states it.
+6. Apply the answers. If a tag changes, move the item into a milestone of its new tag. If more than 3 items moved, spawn the agent again.
+7. Write the "Milestones" section. Keep the agent's grouping unless the user changed it.
+
+If the user said not to ask questions, change no tag. Keep the agent's milestones for the current tags. Write each tag change proposal and each suspected dependency in "Open questions": "Q<n>: Move FR-4 to Must? FR-2 (Must) needs it: <quote>. Owner: <role>. Blocks: M-1, FR-2."
+
+### Step 7: Complete the PRD
 
 Update the PRD. Before you save it, check:
 
@@ -112,8 +140,11 @@ Update the PRD. Before you save it, check:
 - Two readers would build the same observable behavior from each FR.
 - Each NFR has a measurable threshold and a condition. Each tier line has exactly one tag. A stricter tier never has a stronger tag than a looser tier.
 - Each success metric has a baseline, a target and a date, or a matching open question.
+- M-1 holds every Must FR and every Must NFR tier, and nothing else.
+- Every Must, Should and Could FR and NFR tier appears in exactly one milestone. No Won't item appears in a milestone.
+- Each milestone holds one tag only, and depends only on earlier milestones.
 
-### Step 7: Goldfish review
+### Step 8: Goldfish review
 
 Run the `req-review` skill in full-review mode on the PRD. The Goldfish reviewers see only the file, so any requirement that makes sense only with the chat context is a real defect. The review runs the NFR probes again, so a new requirement gets its quality questions too.
 
@@ -121,12 +152,12 @@ Then:
 
 1. Show the user the top findings: Blockers first, at most 5. Include the Blocker NFR questions.
 2. Ask how to resolve each one. The user decides, not the reviewer.
-3. Update the PRD. Put a short summary of the review in "Analysis", the last section of the PRD. Never copy reversibility scores or labels into the PRD. They are internal to the review. A finding may still change a tag or a need, in the user's words.
+3. Update the PRD. Put a short summary of the review in "Analysis", the last section of the PRD. Never copy reversibility scores or labels into the PRD. They are internal to the review. A finding may still change a tag or a need, in the user's words. If a tag changes or a new FR or NFR tier appears, update the "Milestones" section with the Step 6 rules. If more than 3 items moved, spawn the milestone agent again.
 4. Repeat the review if the changes were large. Stop when no Blocker remains and the user approves. Set **Status:** Reviewed. Set **Status:** Approved only when the user says the PRD is approved.
 
 If the user said not to ask questions, apply only the fixes that do not change a priority, a need or a threshold. List the rest in "Open questions". Set **Status:** Reviewed.
 
-### Step 8: Handoff
+### Step 9: Handoff
 
 Tell the user the PRD is ready and give its path. The tech team implements from it. If the project has the EGM plugin, the next step is `/egm:egm-draft`. It reads `concepts_brief.md` with no argument when the file is in the working directory.
 
@@ -206,6 +237,26 @@ Each goal keeps its MoSCoW tag. Carry the tags and the scope rules below into th
 * **Optional Goals:** <each Could FR and Could NFR tier: ID, tag, title. Build only if it adds no design cost. Never let it drive a technical choice.>
 * **Out-of-Scope Non-Goals:** <each Won't FR and Won't NFR tier: ID, tag, title. Do not build it or design for it.>
 
+## Milestones
+
+Delivery order derived from the tags. M-1 is the MVP: every Must FR and every Must NFR tier, nothing else. Should milestones follow, then Could milestones, each grouped by the outcome an actor gets. A Won't item appears in no milestone.
+
+### M-1 [Must] MVP: <outcome name>
+
+- **Outcome:** <actor> can <what the release delivers once this milestone ships>.
+- **Includes:** <IDs, with the tier for an NFR. Example: "FR-1, FR-3, NFR-1 (Must tier)">
+- **Depends on:** None.
+- **Exit criteria:** <the acceptance criteria of the included FRs pass, and the included NFR tiers are met. Example: "FR-1 and FR-3 acceptance criteria pass. NFR-1 Must tier met.">
+
+### M-2 [Should] <outcome name>
+
+- **Outcome:** <actor> can <outcome>.
+- **Includes:** <IDs. Example: "FR-4, FR-5, NFR-1 (Should tier)">
+- **Depends on:** <earlier milestone IDs>
+- **Exit criteria:** <as above>
+
+<Add more Should milestones, then the Could milestones, in the same shape. Write a date only if the user gave one.>
+
 ## Constraints, Assumptions and Dependencies
 
 - **Constraints:** <laws, contracts, policies, deadlines and budgets the business must respect, each with its source. Write "None stated." if there are none.>
@@ -240,6 +291,7 @@ Each goal keeps its MoSCoW tag. Carry the tags and the scope rules below into th
 - **Could**: implement only if it fits the design chosen for Must and Should at no extra design cost. Never pick a technology, structure or dependency because of a Could.
 - **Won't**: do not build. Do not add hooks, flags, interfaces or data fields for it.
 - **NFR tiers**: the design must meet every Must tier. It targets a Should or Could tier under the rule above. A Won't tier is a level the design must not pay for.
+- **Milestones**: deliver in milestone order. M-1 ships first. A milestone never changes a tag: the Should and Could rules above still apply inside a later milestone.
 
 ### Implementation preferences raised (not requirements)
 
@@ -260,7 +312,8 @@ After writing the PRD, reply with:
 
 1. The path of the PRD and its status.
 2. The count of requirements per tag, for example "4 Must, 2 Should, 1 Could, 2 Won't FR. 3 NFR."
-3. The open Blockers or open questions, at most 5, Blockers first.
-4. The next step: hand the PRD to the tech team, or run `/egm:egm-draft`.
+3. The milestones, one line each: ID, tag, outcome name, included IDs. Then the tag changes the user made in Step 6, or the open tag change proposals.
+4. The open Blockers or open questions, at most 5, Blockers first.
+5. The next step: hand the PRD to the tech team, or run `/egm:egm-draft`.
 
 Do not paste the whole PRD in chat.
