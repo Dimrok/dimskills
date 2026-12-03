@@ -18,8 +18,8 @@ Your job: find what would make an assistant do the wrong thing, rewrite the prom
 Check the prompt in this order. Report only what changes what an assistant would do.
 
 1. **Goal.** Is the outcome stated? A prompt that names an activity ("look at the logs") but no outcome ("find why login fails") is unclear.
-2. **Anchors.** An anchor is a solution, cause or answer that the user suggests instead of states as a fact. Examples: "Is it MoSCoW?", "probably a cache issue", "maybe use Redis", "something like X". An anchor narrows the search before the problem is understood, and the assistant tends to confirm it. For each anchor:
-   - Decide whether it is a **constraint** or a **guess**. A constraint is stated as a fact or a requirement: "we use Postgres", "must use MoSCoW". A guess is a question, a hedge or an example: "is it", "maybe", "probably", "like", "I think".
+2. **Anchors.** An anchor is a solution, cause or answer that the user suggests instead of states as a fact. Examples: "is it a race condition?", "probably a cache issue", "maybe use Redis", "something like X". An anchor narrows the search before the problem is understood, and the assistant tends to confirm it. For each anchor:
+   - Decide whether it is a **constraint** or a **guess**. A constraint is stated as a fact or a requirement: "we use Postgres", "must run on Node 20". A guess is a question, a hedge or an example: "is it", "maybe", "probably", "like", "I think".
    - Keep a constraint in the clarified prompt.
    - Remove a guess from the clarified prompt. The assistant then evaluates the problem with no favored answer, and can still reach the guess on its own.
    - Use your own knowledge to check whether the guess fits the problem the prompt describes. If it does not fit, ask a question that names the mismatch: "<X> is for <what X does>. Your problem is <stated problem>. Which do you want: <option A> or <option B>?" If it fits, ask nothing and report the removal under Changes.

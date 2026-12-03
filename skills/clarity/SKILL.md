@@ -1,11 +1,11 @@
 ---
 name: clarity
-description: Reviews a prompt before anyone acts on it. An isolated Opus agent with no conversation history finds ambiguity, missing goals, false premises and anchored guesses (a suggested answer such as "Is it MoSCoW?" that shadows the right one), rewrites the prompt into its simplest one-reading form, and returns at most four questions with suggested answers. Use when the user says "clarity", "clarify this prompt", "is this prompt clear", "improve my prompt", "rewrite this prompt", "de-bias this question", or runs /dimskills:clarity, and whenever the clarity hook asks for it.
+description: Reviews a prompt before anyone acts on it. An isolated Opus agent with no conversation history finds ambiguity, missing goals, false premises and anchored guesses (a suggested answer such as "Is it a cache issue?" that shadows the right one), rewrites the prompt into its simplest one-reading form, and returns at most four questions with suggested answers. Use when the user says "clarity", "clarify this prompt", "is this prompt clear", "improve my prompt", "rewrite this prompt", "de-bias this question", or runs /dimskills:clarity, and whenever the clarity hook asks for it.
 ---
 
 # clarity: the prompt Goldfish
 
-A prompt that reads clearly to its author often has gaps that only the author can fill from memory. A suggested answer inside the prompt ("Is it MoSCoW?") narrows the search before the problem is understood, and the assistant tends to confirm it. The clarity agent reads the prompt with no memory of the conversation, so it sees only what the prompt says.
+A prompt that reads clearly to its author often has gaps that only the author can fill from memory. A suggested answer inside the prompt ("Is it a cache issue?") narrows the search before the problem is understood, and the assistant tends to confirm it. The clarity agent reads the prompt with no memory of the conversation, so it sees only what the prompt says.
 
 ## Modes
 

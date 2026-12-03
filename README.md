@@ -3,7 +3,7 @@
 Claude Code plugin with four skills:
 
 - `crisp`: writing rules for short, unambiguous, action-first replies.
-- `clarity`: the prompt Goldfish. An isolated Opus agent with no history reviews one prompt, removes guessed answers that shadow the right one ("Is it MoSCoW?"), rewrites it into its simplest one-reading form, and asks at most four questions with suggested answers.
+- `clarity`: the prompt Goldfish. An isolated Opus agent with no history reviews one prompt, removes guessed answers that shadow the right one ("Is it a cache issue?"), rewrites it into its simplest one-reading form, and asks at most four questions with suggested answers.
 - `req-elicit`: the Elephant. Interviews you until each functional requirement states a business need and has one MoSCoW tag (Must, Should, Could, Won't). Writes `concepts_brief.md` for `/egm:egm-draft`.
 - `req-review`: the Goldfish. Fresh subagents review a requirements file through five lenses: business need, implementation leak, ambiguity, MoSCoW, reversibility.
 
