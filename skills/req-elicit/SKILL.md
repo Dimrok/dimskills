@@ -121,7 +121,7 @@ Then:
 
 1. Show the user the top findings: Blockers first, at most 5. Include the Blocker NFR questions.
 2. Ask how to resolve each one. The user decides, not the reviewer.
-3. Update the PRD. Put a short summary of the review in "Analysis". Never copy reversibility scores or labels into the PRD. They are internal to the review. A finding may still change a tag or a need, in the user's words.
+3. Update the PRD. Put a short summary of the review in "Analysis", the last section of the PRD. Never copy reversibility scores or labels into the PRD. They are internal to the review. A finding may still change a tag or a need, in the user's words.
 4. Repeat the review if the changes were large. Stop when no Blocker remains and the user approves. Set **Status:** Reviewed. Set **Status:** Approved only when the user says the PRD is approved.
 
 If the user said not to ask questions, apply only the fixes that do not change a priority, a need or a threshold. List the rest in "Open questions". Set **Status:** Reviewed.
@@ -142,10 +142,6 @@ Tell the user the PRD is ready and give its path. The tech team implements from 
 ## Overview
 
 <2 to 4 sentences in plain English: the problem, who has it, and the business outcome this release aims for. No technology.>
-
-## Analysis
-
-<Summary of the Goldfish review: what it found and how each Blocker was resolved. Write "Not reviewed yet." before the review.>
 
 ## Problem and Success Metrics
 
@@ -252,6 +248,10 @@ Each goal keeps its MoSCoW tag. Carry the tags and the scope rules below into th
 ### Open questions
 
 <One line each: "Q<n>: <question>. Owner: <role or name, or 'Unassigned'>. Blocks: <IDs>." Include assumptions you made, points the user did not settle, and unanswered NFR probe questions. Write "None." if there are none.>
+
+## Analysis
+
+<Summary of the Goldfish review: what it found and how each Blocker was resolved. Write "Not reviewed yet." before the review.>
 ```
 
 ## Output in chat
