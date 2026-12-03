@@ -1,5 +1,5 @@
 {
   "name": "dimskills",
-  "version": "0.3.0",
-  "description": "crisp writing rules, clarity prompt review, plus req-elicit and req-review: Elephant-Goldfish requirements elicitation with MoSCoW tags."
+  "version": "0.4.0",
+  "description": "crisp writing rules, clarity prompt review, plus req-elicit and req-review: Elephant-Goldfish PRD elicitation with MoSCoW tags and early NFR probes."
 }

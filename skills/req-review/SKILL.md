@@ -1,6 +1,6 @@
 ---
 name: req-review
-description: Goldfish side of the Elephant-Goldfish Model (EGM) applied to requirements. Spawns fresh subagents with no conversation history to review a functional requirements document (usually concepts_brief.md) through five lenses - business need, implementation leak, ambiguity, MoSCoW consistency, reversibility - and writes a findings report. Use whenever the user wants to review, audit, sanity-check, or Goldfish a requirements list, a PRD, user stories, or a MoSCoW backlog before it goes to design or an EGM loop, and when req-elicit reaches its review step.
+description: Goldfish side of the Elephant-Goldfish Model (EGM) applied to requirements. Spawns fresh subagents with no conversation history to review a requirements document or PRD (usually concepts_brief.md) through five lenses - business need, implementation leak, ambiguity, MoSCoW consistency, reversibility - and three NFR probes that raise the open business questions on security, privacy and GDPR, performance, availability, setup lead time and support. Writes a findings report. Use whenever the user wants to review, audit, sanity-check, or Goldfish a requirements list, a PRD, user stories, or a MoSCoW backlog before it goes to the tech team, design or an EGM loop, when the user asks which non-functional questions are still open, and when req-elicit reaches its probe or review step.
 ---
 
 # req-review: the requirements Goldfish
@@ -10,11 +10,11 @@ A Goldfish has no memory. It reads the requirements document as a new team membe
 ## Input
 
 - The path to a requirements document. If none is given, use `concepts_brief.md` in the working directory. If that file does not exist, ask the user for the path and stop.
-- The expected format is the one `req-elicit` writes: one `### FR-<n> [<tag>] <title>` heading per requirement, each with a **Requirement** line and a **Business need** line. A Won't requirement has a **Reason excluded** line instead of a business need. Non-functional requirements use `### NFR-<n> [<tag>] <title>` headings with the same lines. Other formats are allowed. Review them as they are, and report a format finding if requirements cannot be told apart.
+- The expected format is the PRD that `req-elicit` writes. Each functional requirement has a `### FR-<n> [<tag>] <title>` heading, a **Requirement** line, a **Business need** line and **Acceptance criteria**. A Won't requirement has a **Reason excluded** line instead of a business need. Each non-functional requirement has a `### NFR-<n> <title>` heading with no tag, a **Quality** line, one threshold line per tier (`- **Must:** ...`, `- **Should:** ...`), and a **Business need** line. Other formats are allowed. Review them as they are, and report a format finding if requirements cannot be told apart.
 
-## Lenses
+## Lenses and probes
 
-Each lens has a persona file in `agents/`, next to this file:
+Each lens and each probe has a persona file in `agents/`, next to this file. A lens finds defects in what the document says. A probe finds the quality questions the document does not answer yet.
 
 | Lens | File | Question it asks |
 | :--- | :--- | :--- |
@@ -24,19 +24,37 @@ Each lens has a persona file in `agents/`, next to this file:
 | MoSCoW | `agents/moscow.md` | Does each requirement have exactly one tag, and do the tags narrow scope coherently? |
 | Reversibility | `agents/reversibility.md` | If this requirement ships and later proves wrong, how hard is it to undo? |
 
+| Probe | File | Categories it asks about |
+| :--- | :--- | :--- |
+| Security and privacy | `agents/nfr-security-privacy.md` | Access, sensitive actions, audit trail, personal data, retention, GDPR requests, residency, third parties |
+| Performance and reliability | `agents/nfr-performance-reliability.md` | Response time, data freshness, volume, peak load, deadlines, availability, data loss tolerance, recovery time |
+| Operability and lifecycle | `agents/nfr-operability-lifecycle.md` | Setup lead time, change lead time, support, failure notice, migration, rollout, compatibility, languages, accessibility, cost |
+
+The probes share `agents/_nfr.md`. A probe question never asks for a technical answer. It asks for a business threshold with a MoSCoW tag, such as "Must: answer within 300 ms for 99 % of clicks at peak. Should: within 60 ms."
+
+## Modes
+
+- **Full review** (default): run the five lenses and the three probes. Write the report.
+- **Probe only**: `req-elicit` asks for it during its interview. Run the three probes only. Skip Step 4. In Step 5, return the merged questions only. Write no file.
+
 ## Workflow
 
-Before Step 1, load the `crisp` skill (`/dimskills:crisp`). If it is not registered, read `../crisp/SKILL.md` relative to this file. Apply its rules to the report and to every chat reply. Never pass the crisp rules to the lens agents: they get only the prompt in Step 2.
+Before Step 1, load the `crisp` skill (`/dimskills:crisp`). If it is not registered, read `../crisp/SKILL.md` relative to this file. Apply its rules to the report and to every chat reply. Never pass the crisp rules to the lens or probe agents: they get only the prompt in Step 2.
 
 ### Step 1: Check that Goldfish isolation is possible
 
-Each lens runs as a registered plugin agent: `dimskills:agent-req-business-need`, `dimskills:agent-req-implementation-leak`, `dimskills:agent-req-ambiguity`, `dimskills:agent-req-moscow`, `dimskills:agent-req-reversibility`. Their definitions in the plugin's `agents/` folder enforce the isolation: fresh context, no CLAUDE.md (`omitClaudeMd: true`), and the `Read` tool only. A lens cannot run commands, write files, search the codebase or use the internet.
+Each lens and each probe runs as a registered plugin agent:
 
-If the subagent tool (Claude Code: `Agent`) or any of these five agent types is missing, stop. Tell the user that a review without these agents is not a Goldfish review, and that the dimskills plugin must be installed and Claude Code restarted. Never fall back to a general-purpose subagent, because it has every tool. Never review the document yourself in place of the agents.
+- Lenses: `dimskills:agent-req-business-need`, `dimskills:agent-req-implementation-leak`, `dimskills:agent-req-ambiguity`, `dimskills:agent-req-moscow`, `dimskills:agent-req-reversibility`.
+- Probes: `dimskills:agent-req-nfr-security-privacy`, `dimskills:agent-req-nfr-performance-reliability`, `dimskills:agent-req-nfr-operability-lifecycle`.
 
-### Step 2: Spawn the five lenses in parallel
+Their definitions in the plugin's `agents/` folder enforce the isolation: fresh context, no CLAUDE.md (`omitClaudeMd: true`), and the `Read` tool only. An agent cannot run commands, write files, search the codebase or use the internet.
 
-Spawn the five lens agents in the same turn, so no lens sees another lens's output. Resolve the absolute path of the target document first. Send each agent this prompt, with the placeholder filled in, and nothing else:
+If the subagent tool (Claude Code: `Agent`) or any agent type the mode needs is missing, stop. Tell the user that a review without these agents is not a Goldfish review, and that the dimskills plugin must be installed and Claude Code restarted. Never fall back to a general-purpose subagent, because it has every tool. Never review the document yourself in place of the agents.
+
+### Step 2: Spawn the agents in parallel
+
+Spawn every agent the mode needs in the same turn, so no agent sees another agent's output. Full review: eight agents. Probe only: three agents. Resolve the absolute path of the target document first. Send each agent this prompt, with the placeholder filled in, and nothing else:
 
 ```
 Review this requirements document: <absolute path to the document>.
@@ -46,10 +64,12 @@ Never add a summary of the conversation, the user's intent, or your own opinion 
 
 ### Step 3: Merge the findings
 
-1. Collect the five reports.
+1. Collect every report.
 2. Merge findings that point at the same requirement and the same defect. Keep the highest severity, and list every lens that raised it.
 3. Drop findings that ask for implementation detail. A requirements review must never push "how" into the document.
 4. Sort: Blocker, then Major, then Nit. Within a severity, sort by requirement ID.
+5. Merge probe questions that ask for the same threshold. Keep the highest severity. Keep at most 10 questions, Blockers first. List the rest by category in one line.
+6. Keep candidate tiers in the report and in chat only. Never write a candidate threshold into the requirements document. Only the user's answer becomes a threshold.
 
 ### Step 4: Write the report
 
@@ -61,6 +81,7 @@ Write `requirements_review.md` next to the reviewed document. Use this template:
 * **Reviewed file:** <path>
 * **Date:** <YYYY-MM-DD>
 * **Lenses:** business need, implementation leak, ambiguity, MoSCoW, reversibility
+* **Probes:** security and privacy, performance and reliability, operability and lifecycle
 
 ## Summary
 
@@ -73,6 +94,18 @@ Write `requirements_review.md` next to the reviewed document. Use this template:
 - **Lenses:** <lens names>
 - **Problem:** <what is wrong, quoting the shortest decisive text from the document>
 - **Suggested fix:** <a rewrite of the requirement, its need or its tag. Never an implementation.>
+
+## NFR questions for the user
+
+### Q1. [Blocker] Retention: NFR-3, FR-2
+
+- **Probe:** security and privacy
+- **Trigger:** <quoted text>
+- **Question:** <business question>
+- **Answer shape:** <form of a good answer, with placeholders>
+- **Candidate tiers:** <optional typical values. Not requirements until the user confirms.>
+
+<Write "No open NFR question." if the probes found none.>
 
 ## Reversibility (internal)
 
@@ -92,6 +125,9 @@ Reply with:
 1. The path of the report.
 2. The counts per severity.
 3. The Blockers, one line each: ID, defect, suggested fix.
-4. The requirements scored Irreversible, one line each.
+4. The NFR questions tagged Blocker, one line each: category, question.
+5. The requirements scored Irreversible, one line each.
+
+In probe-only mode, reply with the merged questions only, in the format of the "NFR questions for the user" section.
 
 Then hand control back. If `req-elicit` called you, it resolves the findings with the user. Otherwise, ask the user which findings to apply. Never edit the requirements document yourself unless the user asks.

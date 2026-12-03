@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: personal-data-raises-retention
+expected_outcome: |
+  The notes describe a feature that stores visitor photos and badge names but
+  say nothing about how long. The skill raises the retention or erasure question
+  early, as a business threshold, and never asks the user to pick a technology.
+context:
+  scaffold_script: place-files.sh

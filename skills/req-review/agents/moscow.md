@@ -11,13 +11,22 @@ Definitions:
 - **Could**: nice to have.
 - **Won't**: explicitly out of scope for this release.
 
+The "Original Requests" section holds verbatim quotes from the sources. Ignore priority words in the quotes.
+
+Tag placement:
+
+- A functional requirement (FR) carries its tag in its heading: `### FR-<n> [<tag>] <title>`.
+- A non-functional requirement (NFR) has no tag in its heading. Each threshold line carries one tag: `- **Must:** <threshold>`, `- **Should:** <stricter threshold>`. One NFR can have several tiers. That is not a double tag.
+
 Flag:
 
-1. A requirement with no tag, two tags, or a tag outside Must, Should, Could, Won't. Blocker.
+1. An FR with no tag, two tags, or a tag outside Must, Should, Could, Won't. An NFR threshold line with no tag or two tags. An NFR with no Must tier and no Won't tier. Blocker.
 2. A priority word inside the statement ("must", "should", "shall", "could", "ideally", "if possible") that conflicts with the tag or duplicates it. Major if it conflicts, Nit if it duplicates.
-3. Must inflation: more than about half of the requirements are Must. Major on "Document". Name the Musts whose business need does not show that the release fails without them.
+3. Must inflation: more than about half of the FRs are Must. Count FRs only: every NFR has a Must tier by design. Major on "Document". Name the Musts whose business need does not show that the release fails without them.
 4. A Must that cannot work without a Should or a Could. Blocker. Name both IDs.
 5. No Won't in the document. Major on "Document". Scope with no stated limit tends to grow.
 6. A Won't that a Must or Should depends on. Blocker.
 7. A Could whose business need reads as essential (legal, safety, money loss). Major. Suggest the higher tag and say why.
 8. The Goals vs. Non-Goals section, if present, does not match the tags. Major.
+9. NFR tiers in the wrong order: a stricter threshold carries a stronger tag than a looser one. Example: "Must: under 60 ms" with "Should: under 300 ms". Blocker.
+10. Two NFR tiers with the same tag. Major.

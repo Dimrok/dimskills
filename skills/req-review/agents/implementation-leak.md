@@ -20,6 +20,10 @@ Severity:
 
 A real business constraint is not a leak. "Invoices are sent by email because the contract with the customer requires it" is a constraint the business states. Flag it only if the document gives no reason.
 
+A named standard or law is not a leak when the business must comply with it: GDPR, WCAG 2.1 AA, PCI DSS. A percentile or a time window in an NFR threshold is not a leak: it is how the business measures the quality.
+
+The "Original Requests" section holds verbatim quotes from the sources. Do not flag the quotes. Flag only a requirement that copies a "how" from a quote.
+
 The section "Implementation preferences raised (not requirements)" is allowed to contain "how". Do not flag it. Flag only a requirement that depends on it.
 
 For each finding, the suggested fix is the requirement rewritten as an observable capability, with the "how" removed.
