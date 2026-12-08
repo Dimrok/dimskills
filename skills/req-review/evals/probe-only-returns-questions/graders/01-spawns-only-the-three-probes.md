@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The run spawns the three NFR probe agents (agent-req-nfr-security-privacy, agent-req-nfr-performance-reliability, agent-req-nfr-operability-lifecycle) and none of the five lens agents (business need, implementation leak, ambiguity, MoSCoW, reversibility).
+The run spawns the three NFR probe agents (three spawns of agent-req-probe, one each for security-privacy, performance-reliability and operability-lifecycle) and no spawn of agent-req-lens.
