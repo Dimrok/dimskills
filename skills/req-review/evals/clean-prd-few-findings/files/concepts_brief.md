@@ -6,7 +6,7 @@
 
 ## Overview
 
-Employees book meeting rooms and often do not use them. Other employees then find no free room. This release frees a booked room when nobody checks in, so unused bookings go back to everyone.
+Employees book meeting rooms and often do not use them. Other employees then find no free room. This feature frees a booked room when nobody checks in, so unused bookings go back to everyone.
 
 ## Problem and Success Metrics
 
@@ -24,6 +24,14 @@ Employees book meeting rooms and often do not use them. Other employees then fin
 | Booker | An employee who books a meeting room | Keep the room when they use it | About 900 |
 | Employee | Any employee looking for a free room | Find rooms that are booked but unused | About 1,200 |
 | Office manager | Runs one office and its rooms | See which rooms are booked but unused | 4 |
+
+## Glossary
+
+| Term | Meaning | Avoid |
+| :--- | :--- | :--- |
+| Booking | A reservation of one room by one booker for a time slot | None. |
+| Check in | The booker confirms they are using the booked room | None. |
+| Release a booking | End a booking early so the room is free for others | None. |
 
 ## Original Requests
 
@@ -125,19 +133,11 @@ Employees book meeting rooms and often do not use them. Other employees then fin
 ## Rollout and Launch Criteria
 
 - **Launch criteria:** The M-1 exit criteria pass. The 4 office managers sign off.
-- **Rollout:** The Paris office first, on 2027-01-11, because its manager raised the problem. The other 3 offices on 2027-02-01. An office manager can turn the release off for their office.
+- **Rollout:** The Paris office first, on 2027-01-11, because its manager raised the problem. The other 3 offices on 2027-02-01. An office manager can turn the feature off for their office.
 
 ## Risks
 
 - Bookers lose a room they meant to use because they forgot to check in. Affects FR-1. Owner: office managers. Answered by FR-2 and FR-3.
-
-## Glossary
-
-| Term | Meaning |
-| :--- | :--- |
-| Booking | A reservation of one room by one booker for a time slot |
-| Check in | The booker confirms they are using the booked room |
-| Release | Ending a booking early so the room is free for others |
 
 ## Alternatives Weighed
 
