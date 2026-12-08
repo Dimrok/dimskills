@@ -16,6 +16,7 @@ This file is the single source for the MoSCoW tags, the PRD headings and the mil
 - Each NFR threshold line carries exactly one tag: `- **Must:** <threshold>`, `- **Should:** <stricter threshold>`. One NFR can have several tiers. That is not a double tag. Treat each tier as its own item, written "NFR-<n> (<tag> tier)".
 - A milestone sits in the "Milestones" section, with the heading `### M-<n> [<tag>] <outcome name>`.
 - The "Original Requests" section holds verbatim quotes from the sources. Priority words in the quotes are not tags.
+- The "Glossary" section follows the "Actors" section. Its table has the columns Term, Meaning and Avoid. In the FRs, the NFRs, the success metrics and the milestones, the PRD uses only the Term, never a word from the Avoid column.
 
 ## Milestone placement rules
 

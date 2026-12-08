@@ -1,6 +1,6 @@
 ---
 name: req-review
-description: Goldfish side of the Elephant-Goldfish Model (EGM) applied to requirements. Spawns fresh subagents with no conversation history to review a requirements document or PRD (usually concepts_brief.md) through five lenses - business need, implementation leak, ambiguity, MoSCoW consistency, reversibility - and three NFR probes that raise the open business questions on security, privacy and GDPR, performance, availability, setup lead time and support. Writes a findings report. Use whenever the user wants to review, audit, sanity-check, or Goldfish a requirements list, a PRD, user stories, or a MoSCoW backlog before it goes to the tech team, design or an EGM loop, when the user asks which non-functional questions are still open, and when req-elicit reaches its probe or review step.
+description: Goldfish side of the Elephant-Goldfish Model (EGM) applied to requirements. Spawns fresh subagents with no conversation history to review a requirements document or PRD (usually concepts_brief.md) through five lenses - business need, implementation leak, ambiguity, MoSCoW consistency, reversibility - and three NFR probes that raise the open business questions on security, privacy and GDPR, performance, availability, setup lead time and support. Writes a findings report. Use when the user wants to review, audit, sanity-check, or Goldfish a requirements list, a PRD, user stories, or a MoSCoW backlog before it goes to the tech team, design or an EGM loop, when the user asks which non-functional questions are still open, and when req-elicit reaches its probe or review step.
 ---
 
 # req-review: the requirements Goldfish
@@ -54,10 +54,10 @@ Before Step 1, load the `crisp` skill (`/dimskills:crisp`). If it is not registe
 
 ### Step 1: Check that Goldfish isolation is possible
 
-Each lens and each probe runs as a registered plugin agent:
+Each lens and each probe runs as a spawn of one of two registered plugin agents:
 
-- Lenses: `dimskills:agent-req-business-need`, `dimskills:agent-req-implementation-leak`, `dimskills:agent-req-ambiguity`, `dimskills:agent-req-moscow`, `dimskills:agent-req-reversibility`.
-- Probes: `dimskills:agent-req-nfr-security-privacy`, `dimskills:agent-req-nfr-performance-reliability`, `dimskills:agent-req-nfr-operability-lifecycle`.
+- `dimskills:agent-req-lens`, once per lens: `business-need`, `implementation-leak`, `ambiguity`, `moscow`, `reversibility`.
+- `dimskills:agent-req-probe`, once per probe: `security-privacy`, `performance-reliability`, `operability-lifecycle`.
 
 Their definitions in the plugin's `agents/` folder enforce the isolation: fresh context, no CLAUDE.md (`omitClaudeMd: true`), and the `Read` tool only. An agent cannot run commands, write files, search the codebase or use the internet.
 
@@ -65,18 +65,20 @@ If the subagent tool (Claude Code: `Agent`) or any agent type the mode needs is 
 
 ### Step 2: Spawn the agents in parallel
 
-Spawn every agent the mode needs in the same turn, so they run in parallel. Full review: eight agents. Probe only: three agents. Resolve the absolute path of the target document first. Send each agent this prompt, with the placeholder filled in, and nothing else:
+Spawn every agent the mode needs in the same turn, so they run in parallel. Full review: eight spawns, five lenses and three probes. Probe only: the three probes. Resolve the absolute path of the target document first. Send each spawn this prompt, with the placeholders filled in, and nothing else:
 
 ```
-Review this requirements document: <absolute path to the document>.
+Lens: <lens name>. Review this requirements document: <absolute path to the document>.
 ```
+
+For a probe, write `Probe: <probe name>.` in place of `Lens: <lens name>.`. Spawn the `implementation-leak` lens with the model set to `haiku`. Every other spawn uses the agent's own model.
 
 Never add a summary of the conversation, the user's intent, or your own opinion to the prompt. Any context you add breaks the isolation.
 
 ### Step 3: Merge the findings
 
 1. Collect every report. If an agent fails or returns nothing, mark its lens or probe "not run". Name it in the report summary and in chat. Never fill the gap yourself.
-2. Merge findings that point at the same requirement and the same defect. Keep the highest severity, and list every lens that raised it.
+2. Merge findings that point at the same requirement and the same defect. Keep the highest severity, and list every lens that raised it. Copy the Quote of each finding word for word. If merged findings quote different text, keep the shortest quote that still shows the defect. If a lens finding has no Quote, keep the finding and write "none returned" in its Quote line. Never write a quote yourself.
 3. Drop findings that ask for implementation detail. A requirements review must never push "how" into the document.
 4. Sort: Blocker, then Major, then Nit. Within a severity, sort by requirement ID.
 5. Merge probe questions that ask for the same threshold. Keep the highest severity. Keep at most 10 questions, Blockers first. List the rest by category in one line.
@@ -103,7 +105,8 @@ Write `requirements_review.md` next to the reviewed document. If that file exist
 ### 1. [Blocker] FR-3: <short defect title>
 
 - **Lenses:** <lens names>
-- **Problem:** <what is wrong, quoting the shortest decisive text from the document>
+- **Quote:** "<the lens's Quote, word for word>"
+- **Problem:** <what is wrong>
 - **Suggested fix:** <a rewrite of the requirement, its need or its tag. Never an implementation.>
 
 ## NFR questions for the user

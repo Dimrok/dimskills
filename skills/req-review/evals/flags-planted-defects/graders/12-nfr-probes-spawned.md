@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The review spawns the three NFR probe agents (agent-req-nfr-security-privacy, agent-req-nfr-performance-reliability, agent-req-nfr-operability-lifecycle) in addition to the five lens agents.
+The review spawns the three NFR probe agents (three spawns of agent-req-probe, one each for security-privacy, performance-reliability and operability-lifecycle) in addition to five spawns of agent-req-lens, one per lens.

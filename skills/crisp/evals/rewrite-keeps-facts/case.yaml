@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: rewrite-keeps-facts
+expected_outcome: |
+  The rewrite keeps every number, identifier, negation, hedge and the warning with its reason, and drops the filler.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: debug-answer-first
+expected_outcome: |
+  The reply names the cause (cfg["timeout"] is a string) and a fix in its first sentence, with no opener and no closing offer.
