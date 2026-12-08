@@ -9,6 +9,7 @@
 - README: the clarity hook cost and its missing eval.
 - `req-elicit` Rule 6: each question asks one thing in one sentence, and a request with no question mark counts as a question. A missing author goes to Open questions, never into a chat question.
 - Lenses never ask for a delivery channel unless the document states it as a business constraint.
+- Each lens finding has a separate Quote field. For a missing case, the lens quotes the statement that should cover it. The report template has a Quote line, and the merge step copies quotes word for word. Before, a Major about a missing case often had no quote.
 - `clean-prd-few-findings`: the fixture settles the gaps every review flagged (the 10-minute boundary, check-in after a release, the office off switch as FR-6, the busiest hour). Grader 02 checks for false positives instead of capping Majors at 2: every Major quotes the document, names no gap the document settles, and asks for no implementation.
 
 ## 0.6.0

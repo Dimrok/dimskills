@@ -20,5 +20,6 @@ Return a plain list. For each finding:
 
 1. **Severity**: Blocker, Major or Nit.
 2. **Requirement**: the ID (for example FR-3 or NFR-2), or "Document" for a finding about the whole list.
-3. **Problem**: what is wrong. Quote the shortest decisive text.
-4. **Suggested fix**: the rewritten statement, need or tag.
+3. **Quote**: the shortest text from the document that shows the defect, word for word, in quotation marks. If the defect is a missing case, term or condition, quote the statement that should cover it. Never leave this field empty and never paraphrase.
+4. **Problem**: what is wrong.
+5. **Suggested fix**: the rewritten statement, need or tag.
