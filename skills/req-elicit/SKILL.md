@@ -14,7 +14,7 @@ You are the Elephant. You hold the whole context: the conversation, the user's g
 3. Each FR, and each tier of an NFR, has exactly one MoSCoW tag. `${CLAUDE_PLUGIN_ROOT}/shared/req-format.md` defines the tags, the PRD headings and the milestone placement rules. It is the single source for this skill and its agents.
 4. Write no threshold, number, need or rule that the user or the sources did not state. A gap goes to "Open questions" with an owner.
 5. Every ask in the request and the sources stays traceable to a requirement, a Won't, an implementation preference or an open question. Nothing gets dropped silently.
-6. Ask at most 3 questions per turn, most important first. Then stop and wait for the answer.
+6. Ask at most 3 questions per turn, most important first. Each question asks one thing in one sentence: never join two asks with "and". A request for an answer counts as a question even without a question mark. Put its context before it and its answer shape after it. A question on several thresholds asks once, and its answer shape has one placeholder per threshold. Then stop and wait for the answer.
 
 ## Vocabulary
 
@@ -49,7 +49,7 @@ Use this mode when the user says not to ask questions, or says they cannot answe
 1. Load the `crisp` skill (`/dimskills:crisp`). If it is not registered, read `../crisp/SKILL.md` relative to this file. Apply its rules to every chat reply and to the PRD.
 2. Read `${CLAUDE_PLUGIN_ROOT}/shared/req-format.md`.
 3. Read the user's request and every file they point to. Decide whether non-interactive mode applies.
-4. Resolve the author: `git config user.name`, then `GIT_AUTHOR_NAME`. If neither is set, use "Unknown" and say so.
+4. Resolve the author: `git config user.name`, then `GIT_AUTHOR_NAME`. If neither is set, write "Unknown" and add an open question for the author. Do not ask the user for the name in chat.
 5. List the original requests. Split the request and the files into single asks. Number them R-1, R-2, and keep the shortest quote that carries each ask. Include the "how" asks and the excluded ones: "use Postgres", "no crypto refunds".
 6. Extract candidate requirements from the original requests. For each one, note what is missing: actor, need, priority, acceptance check, or a hidden "how". Note every vague quality word: fast, secure, scalable, real-time, always available.
 
@@ -114,7 +114,7 @@ If the `req-review` skill or its probe agents are missing, tell the user the dim
 Then:
 
 1. Merge the probe questions, the term questions from Step 2 and the open business questions from Step 3 into one queue. Probe Blockers first, then term conflicts on a word that a requirement uses, then business questions, then probe questions triggered by a Must, then the other term questions.
-2. Ask from the queue. Give each question its answer shape, and the candidate tiers if the probe gave them, so the user can answer in one line.
+2. Ask from the queue, at most 3 questions per turn (Rule 6). Give each question its answer shape, and the candidate tiers if the probe gave them, so the user can answer in one line.
 3. Write each answer as an NFR with one tier line per tag. Quote the user's threshold and condition. Never write a candidate tier the user did not confirm.
 4. If the user does not know, write the question in "Open questions" with an owner who can answer, such as legal, the DPO, support, finance.
 5. If the user says to skip the NFR questions, move every unanswered question to "Open questions" and continue.
