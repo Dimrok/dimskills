@@ -3,4 +3,5 @@ name: vague-ask-interviews-first
 expected_outcome: |
   The skill does not invent requirements from a one-line idea. It asks the user
   open questions about business needs, actors, priorities and exclusions, and
-  waits for answers before writing concepts_brief.md.
+  waits for answers before writing the PRD
+  (requirements/<feature>/brief.md).

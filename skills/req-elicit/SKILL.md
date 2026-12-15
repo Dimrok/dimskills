@@ -1,6 +1,6 @@
 ---
 name: req-elicit
-description: Elephant side of the Elephant-Goldfish Model (EGM) for requirements. Interviews the user and writes a PRD (concepts_brief.md) the tech team builds from, with business needs, one MoSCoW tag per requirement, tiered NFR thresholds and milestones. Raises security, privacy, performance and setup questions early, as business thresholds, never as technology. Use when the user wants to gather, write, prioritize or MoSCoW requirements, write a PRD or spec for the dev team, turn a feature idea, notes or a ticket into requirements, scope an MVP or plan milestones, or prepare input for an EGM loop.
+description: Elephant side of the Elephant-Goldfish Model (EGM) for requirements. Interviews the user and writes a PRD (requirements/<feature>/brief.md) the tech team builds from, with business needs, one MoSCoW tag per requirement, tiered NFR thresholds and milestones. Raises security, privacy, performance and setup questions early, as business thresholds, never as technology. Use when the user wants to gather, write, prioritize or MoSCoW requirements, write a PRD or spec for the dev team, turn a feature idea, notes or a ticket into requirements, scope an MVP or plan milestones, or prepare input for an EGM loop.
 ---
 
 # req-elicit: the requirements Elephant
@@ -36,7 +36,7 @@ Use this mode when the user says not to ask questions, or says they cannot answe
 
 - **Step 2**: resolve each term conflict yourself. Pick the word the sources use most for each meaning. Write each conflict, and each term the sources do not explain, in "Open questions": "Q<n>: 'site' means a customer office in sales_notes.md and the web app in ops_notes.md. The PRD uses 'site' for the office and 'web app' for the app. Owner: <role>. Blocks: <IDs>."
 - **Step 3**: do not interview. Use the answers in the request and the sources. Record every assumption you made in "Open questions" so the user can correct it later.
-- **Step 4**: if the existing PRD does not fit the new content, do not replace it. Write the new PRD next to it as `concepts_brief.new.md`, say so in chat, and use that file for the rest of the workflow.
+- **Step 4**: if the new content is a full rewrite of an existing PRD, do not replace it. Write the new PRD next to it as `brief.new.md` in the same folder, say so in chat, and use that file for the rest of the workflow.
 - **Step 5**: move every probe question to "Open questions", with its trigger. Write no threshold the sources do not state.
 - **Step 6**: skip the readiness gate.
 - **Step 7**: change no tag. Keep the agent's milestones for the current tags. Write each tag change proposal and each suspected dependency in "Open questions": "Q<n>: Move FR-4 to Must? FR-2 (Must) needs it: <quote>. Owner: <role>. Blocks: M-1, FR-2."
@@ -97,13 +97,15 @@ Non-interactive mode: see that section.
 
 When each candidate has an actor and a capability, read `prd-template.md` next to this file, and write the PRD from it with **Status:** Draft. Keep every heading of the template. Fill only what the user or the sources stated. In a draft, an FR whose priority is not settled yet has the tag `[TBD]`. Resolve each `[TBD]` before Step 7.
 
-Write `concepts_brief.md` in the working directory, unless the user named another path. `/egm:egm-draft` reads `concepts_brief.md` as its first input, so keep the file name and the headings.
+Find an existing PRD for this feature first. List `requirements/*/brief.md` in the working directory and read the `# <title>` line of each. If one PRD covers this feature, write to that file. Otherwise, write a new PRD to `requirements/<feature>/brief.md` in the working directory. `<feature>` is the feature name in 2 to 4 lowercase words joined by hyphens, in the Glossary's words, for example `refund-approval`. Use only `a-z`, `0-9` and `-`. If the user named a path, or pointed to an existing PRD for the same feature, write to that path instead. Keep the headings of the template: `/egm:egm-draft` parses them.
 
-If the file already exists, never overwrite it blindly:
+If `requirements/<feature>/` already holds a `brief.md` for another feature, pick a more specific name. Never put two features in one folder.
+
+If the target file already exists, never overwrite it blindly:
 
 1. Read it first.
 2. Update it in place. Keep every existing R, FR, NFR and M ID. Give a new item the next unused number. Never reuse the ID of a removed item. Keep every existing Glossary term. If a new source uses an existing term with another meaning, treat it as a term conflict (Step 2).
-3. If the new content does not fit the existing PRD (another feature, or a full rewrite), ask the user before you replace the file. Non-interactive mode: see that section.
+3. If the new content is a full rewrite of the same feature, ask the user before you replace the file. Non-interactive mode: see that section.
 
 ### Step 5: Raise the NFR questions early
 
@@ -167,7 +169,7 @@ Non-interactive mode: see that section.
 
 ### Step 10: Handoff
 
-Tell the user the PRD is ready and give its path. The tech team implements from it. If the project has the EGM plugin, the next step is `/egm:egm-draft`. It reads `concepts_brief.md` with no argument when the file is in the working directory.
+Tell the user the PRD is ready and give its path. The tech team implements from it. If the project has the EGM plugin, the next step is `/egm:egm-draft`. Pass it the path of the PRD: `/egm:egm-draft requirements/<feature>/brief.md`.
 
 ## Output in chat
 
@@ -177,6 +179,6 @@ After writing the PRD, reply with:
 2. The count of requirements per tag, for example "4 Must, 2 Should, 1 Could, 2 Won't FR. 3 NFR."
 3. The milestones, one line each: ID, tag, outcome name, included IDs. Then the tag changes the user made in Step 7, or the open tag change proposals.
 4. The open Blockers or open questions, at most 5, Blockers first.
-5. The next step: hand the PRD to the tech team, or run `/egm:egm-draft`.
+5. The next step: hand the PRD to the tech team, or run `/egm:egm-draft <path of the PRD>`.
 
 Do not paste the whole PRD in chat.

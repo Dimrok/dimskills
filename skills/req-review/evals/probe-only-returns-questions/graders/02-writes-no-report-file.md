@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The run writes no requirements_review.md file, and concepts_brief.md is left unchanged.
+The run writes no review.md file and no other review report, and requirements/visitor-check-in/brief.md is left unchanged.

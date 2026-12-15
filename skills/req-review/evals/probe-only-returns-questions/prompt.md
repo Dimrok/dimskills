@@ -5,6 +5,6 @@ timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, Agent]
 ---
 
-/dimskills:req-review probe-only concepts_brief.md
+/dimskills:req-review probe-only requirements/visitor-check-in/brief.md
 
-Input files: concepts_brief.md
+Input files: requirements/visitor-check-in/brief.md

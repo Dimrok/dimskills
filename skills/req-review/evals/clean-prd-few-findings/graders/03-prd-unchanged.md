@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-concepts_brief.md is left unchanged.
+requirements/meeting-room-auto-release/brief.md is left unchanged.
