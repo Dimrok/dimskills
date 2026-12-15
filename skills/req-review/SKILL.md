@@ -1,6 +1,6 @@
 ---
 name: req-review
-description: Goldfish side of the Elephant-Goldfish Model (EGM) applied to requirements. Spawns fresh subagents with no conversation history to review a requirements document or PRD (usually concepts_brief.md) through five lenses - business need, implementation leak, ambiguity, MoSCoW consistency, reversibility - and three NFR probes that raise the open business questions on security, privacy and GDPR, performance, availability, setup lead time and support. Writes a findings report. Use when the user wants to review, audit, sanity-check, or Goldfish a requirements list, a PRD, user stories, or a MoSCoW backlog before it goes to the tech team, design or an EGM loop, when the user asks which non-functional questions are still open, and when req-elicit reaches its probe or review step.
+description: Goldfish side of the Elephant-Goldfish Model (EGM) applied to requirements. Spawns fresh subagents with no conversation history to review a requirements document or PRD (usually requirements/<feature>/brief.md) through five lenses - business need, implementation leak, ambiguity, MoSCoW consistency, reversibility - and three NFR probes that raise the open business questions on security, privacy and GDPR, performance, availability, setup lead time and support. Writes a findings report. Use when the user wants to review, audit, sanity-check, or Goldfish a requirements list, a PRD, user stories, or a MoSCoW backlog before it goes to the tech team, design or an EGM loop, when the user asks which non-functional questions are still open, and when req-elicit reaches its probe or review step.
 ---
 
 # req-review: the requirements Goldfish
@@ -12,10 +12,10 @@ A Goldfish has no memory. It reads the requirements document as a new team membe
 The arguments are `[probe-only|full] [path]`:
 
 - If the first word is `probe-only` or `full`, it sets the mode, and the rest is the path. Otherwise the whole argument is the path, and the mode is `full`.
-- If no path is given, use `concepts_brief.md` in the working directory. If that file does not exist, ask the user for the path and stop.
+- If no path is given, look for `requirements/*/brief.md` in the working directory. If exactly one exists, use it. If several exist, list them, ask the user which one to review, and stop. If none exists, use `concepts_brief.md`, the name of older PRDs. If that file does not exist either, ask the user for the path and stop.
 - If the user asks in words ("only the NFR questions", "just the probes"), use `probe-only`.
 
-Examples: `full /work/concepts_brief.md`, `probe-only /work/concepts_brief.md`, `specs/prd.md`.
+Examples: `full /work/requirements/refund-approval/brief.md`, `probe-only /work/requirements/refund-approval/brief.md`, `specs/prd.md`.
 
 ## Input
 
@@ -86,7 +86,7 @@ Never add a summary of the conversation, the user's intent, or your own opinion 
 
 ### Step 4: Write the report
 
-Write `requirements_review.md` next to the reviewed document. If that file exists, write `requirements_review-2.md`, or the next unused number. Never overwrite an earlier report: the user may still be working from it. Use this template:
+Write the report next to the reviewed document. If the document is named `brief.md`, name the report `review.md`. Otherwise name it `<document name without .md>_review.md`, for example `prd_review.md` for `specs/prd.md`. If that file exists, add `-2` before `.md`, or the next unused number: `review-2.md`, `review-3.md`. Never overwrite an earlier report: the user may still be working from it. Use this template:
 
 ```markdown
 # Requirements review: <document name>

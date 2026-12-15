@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+
+- `req-elicit` writes each PRD to `requirements/<feature>/brief.md`, not `concepts_brief.md`. `<feature>` is 2 to 4 lowercase words joined by hyphens. Each feature gets its own folder instead of sharing one file name with every other PRD. Before it names a new folder, `req-elicit` reads the title of each `requirements/*/brief.md` and updates the PRD that already covers the feature. The handoff passes the path: `/egm:egm-draft requirements/<feature>/brief.md`.
+- `req-review` writes `review.md` next to `brief.md`, then `review-2.md`. For any other file name it writes `<name>_review.md`. With no path, it reviews the only `requirements/*/brief.md`, asks if there are several, and falls back to `concepts_brief.md` for older PRDs.
+- The `req-review` eval fixtures moved to `requirements/<feature>/brief.md`. New graders check the PRD path and the report path.
+
 ## 0.7.0
 
 - `req-elicit`: the PRD template moved to `skills/req-elicit/prd-template.md`. One "Rules" section replaces "Why the rules exist" and the duplicates in the vocabulary. The interview probes are one line each. Step 8 keeps only the checks the Goldfish review does not run. The description no longer triggers when the user does not mention requirements. SKILL.md: 4,791 to 3,031 words.
